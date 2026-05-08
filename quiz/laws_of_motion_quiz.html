@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laws of Motion Quiz – Science Explorer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:'Poppins',sans-serif;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:30px 16px 50px;
+      background:linear-gradient(135deg, #166534 0%, #2D9B4F 50%, #84CC16 100%);
+    }
+    .quiz-wrapper { width:100%; max-width:700px; }
+
+    .quiz-header { text-align:center; margin-bottom:24px; animation:fadeUp .5s ease both; }
+    .subject-badge {
+      display:inline-block;
+      background:rgba(255,255,255,.2);
+      color:#fff;
+      font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+      padding:5px 14px; border-radius:30px; margin-bottom:10px;
+    }
+    .quiz-header h1 { font-size:26px; font-weight:700; color:#fff; }
+    .quiz-header p  { font-size:13px; color:rgba(255,255,255,.75); margin-top:6px; }
+
+    .progress-wrap {
+      background:rgba(255,255,255,.2);
+      border-radius:30px; height:6px; margin-bottom:24px; overflow:hidden;
+    }
+    .progress-bar {
+      height:100%; background:#F59E0B; border-radius:30px; width:0%;
+      transition:width .4s ease;
+    }
+
+    .question-card {
+      background:white; border-radius:20px; padding:26px 22px 20px;
+      box-shadow:0 6px 24px rgba(0,0,0,.12); margin-bottom:16px;
+      animation:fadeUp .4s ease both;
+    }
+    .q-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .q-number {
+      font-size:12px; font-weight:600; color:#2D9B4F;
+      background:rgba(45,155,79,.08); padding:4px 12px; border-radius:20px;
+    }
+    .q-points { font-size:12px; color:#aaa; font-weight:500; }
+    .q-text { font-size:16px; font-weight:600; color:#0d1b2a; line-height:1.5; margin-bottom:16px; }
+
+    .options { display:flex; flex-direction:column; gap:10px; }
+    .option {
+      display:flex; align-items:center; gap:14px;
+      padding:14px 18px; border-radius:12px;
+      border:2px solid rgba(0,0,0,.07);
+      cursor:pointer; transition:all .2s ease; background:#f9f9f9; user-select:none;
+    }
+    .option:hover { border-color:#2D9B4F; background:rgba(45,155,79,.04); transform:translateX(5px); }
+    .option-letter {
+      width:34px; height:34px; border-radius:8px;
+      background:rgba(0,0,0,.06); display:flex; justify-content:center; align-items:center;
+      font-size:13px; font-weight:700; color:#555; flex-shrink:0; transition:all .2s;
+    }
+    .option-text { font-size:14px; font-weight:500; color:#2d3a4a; line-height:1.4; }
+
+    .option.selected { border-color:#2D9B4F; background:rgba(45,155,79,.07); transform:translateX(5px); }
+    .option.selected .option-letter { background:#2D9B4F; color:white; }
+    .option.correct { border-color:#1d9e75; background:rgba(29,158,117,.08); transform:none; cursor:default; }
+    .option.correct .option-letter { background:#1d9e75; color:white; }
+    .option.correct .option-text { color:#0f6e56; font-weight:600; }
+    .option.wrong { border-color:#e24b4a; background:rgba(226,75,74,.08); transform:none; cursor:default; }
+    .option.wrong .option-letter { background:#e24b4a; color:white; }
+    .option.wrong .option-text { color:#a32d2d; }
+    .option.disabled { pointer-events:none; }
+
+    .btn-submit {
+      width:100%; padding:15px; border-radius:14px; border:none;
+      background:linear-gradient(135deg,#166534,#2D9B4F);
+      color:white; font-size:15px; font-family:'Poppins',sans-serif;
+      font-weight:600; cursor:pointer; transition:all .4s ease; margin-top:8px;
+    }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(45,155,79,.4); }
+    .btn-submit:disabled { background:#bbb; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    .result-panel {
+      display:none; background:white; border-radius:20px; padding:36px 30px;
+      text-align:center; box-shadow:0 6px 24px rgba(0,0,0,.1);
+      animation:fadeUp .5s ease both; margin-top:16px;
+    }
+    .score-circle {
+      width:110px; height:110px; border-radius:50%;
+      background:linear-gradient(135deg,#166534,#84CC16);
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      margin:0 auto 20px; box-shadow:0 8px 24px rgba(45,155,79,.35);
+    }
+    .score-circle .big-score { font-size:32px; font-weight:700; color:white; line-height:1; }
+    .score-circle .out-of   { font-size:11px; color:rgba(255,255,255,.7); margin-top:3px; }
+    .result-panel h2 { font-size:22px; font-weight:700; color:#0d1b2a; margin-bottom:8px; }
+    .result-panel p  { font-size:14px; color:#5a6a7a; }
+    .btn-retry {
+      margin-top:20px; padding:12px 32px; border-radius:50px; border:none;
+      background:linear-gradient(135deg,#2D9B4F,#84CC16);
+      color:white; font-size:15px; font-family:'Poppins',sans-serif;
+      font-weight:600; cursor:pointer; transition:all .3s ease;
+    }
+    .btn-retry:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(45,155,79,.4); }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+  </style>
+</head>
+<body>
+<div class="quiz-wrapper">
+
+  <div class="quiz-header">
+    <div class="subject-badge">⚙️ Science · Laws of Motion</div>
+    <h1>Laws of Motion Quiz</h1>
+    <p>Test your understanding of Newton's laws, forces, and momentum!</p>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <!-- Q1 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 1</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">Newton's First Law is also called the Law of ______.</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Acceleration</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">Inertia</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Momentum</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Reaction</span></div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 2</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">A 5 kg object experiences a net force of 20 N. What is its acceleration?</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">100 m/s²</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">0.25 m/s²</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">4 m/s²</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">25 m/s²</span></div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 3</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">According to Newton's Third Law, action and reaction forces act on ______.</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">The same object in opposite directions</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">Different objects</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">The same object in the same direction</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Only massless objects</span></div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 4</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">What is the formula for momentum?</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">p = ma</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">p = F/t</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">p = mv</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">p = ½mv²</span></div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 5</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">Which type of friction is greater — static or kinetic?</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">A</div><span class="option-text">Static friction</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Kinetic friction</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">They are always equal</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">It depends on the object's colour</span></div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 6</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">A person weighing 600 N on Earth would weigh approximately how much on the Moon? (Moon's gravity ≈ 1/6 of Earth's)</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">600 N</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">300 N</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">100 N</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">0 N</span></div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 7</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">Which of the following is NOT a vector quantity?</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Velocity</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Force</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">Speed</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Momentum</span></div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 8</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">In uniform circular motion, the centripetal force always points:</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Tangent to the circle</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Away from the centre</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">Toward the centre</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Upward always</span></div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 9</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">The unit of force in the SI system is:</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Joule (J)</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">Newton (N)</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Pascal (Pa)</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Watt (W)</span></div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card">
+    <div class="q-meta"><span class="q-number">Question 10</span><span class="q-points">1 pt</span></div>
+    <div class="q-text">A rocket moves forward because the exhaust gas is pushed backward — this is an example of Newton's ______ law.</div>
+    <div class="options">
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">First</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Second</span></div>
+      <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">Third</span></div>
+      <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Law of Gravitation</span></div>
+    </div>
+  </div>
+
+  <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">Submit Quiz</button>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="score-circle">
+      <span class="big-score" id="scoreNum">0</span>
+      <span class="out-of">out of 10</span>
+    </div>
+    <h2 id="resultTitle">Well done!</h2>
+    <p id="resultMsg">Scroll up to review your answers.</p>
+    <button class="btn-retry" onclick="retryQuiz()">Try Again</button>
+  </div>
+</div>
+
+<script>
+  function selectOption(el) {
+    const group = el.closest('.options');
+    group.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    updateProgress();
+  }
+  function updateProgress() {
+    const total = document.querySelectorAll('.options').length;
+    let count = 0;
+    document.querySelectorAll('.options').forEach(g => { if(g.querySelector('.option.selected')) count++; });
+    document.getElementById('progressBar').style.width = (count/total*100)+'%';
+  }
+  function submitQuiz() {
+    const groups = document.querySelectorAll('.options');
+    let score = 0, allAnswered = true;
+    groups.forEach(group => {
+      const selected = group.querySelector('.option.selected');
+      if(!selected){ allAnswered=false; return; }
+      group.querySelectorAll('.option').forEach(o => {
+        o.classList.add('disabled'); o.removeAttribute('onclick');
+        if(o.hasAttribute('data-correct')) o.classList.add('correct');
+      });
+      if(selected.hasAttribute('data-correct')) score++;
+      else selected.classList.add('wrong');
+    });
+    if(!allAnswered){
+      alert('⚠️ Please answer all 10 questions before submitting.');
+      groups.forEach(group => {
+        if(!group.querySelector('.option.selected')){
+          group.querySelectorAll('.option').forEach(o => {
+            o.classList.remove('disabled'); o.setAttribute('onclick','selectOption(this)');
+          });
+        }
+      });
+      return;
+    }
+    document.getElementById('submitBtn').disabled=true;
+    document.getElementById('scoreNum').textContent=score;
+    const pct=score/10*100;
+    let title,msg;
+    if(pct===100)      { title='🏆 Perfect Score!';   msg="Outstanding! Newton would be proud!"; }
+    else if(pct>=70)   { title='🎉 Great Job!';        msg='Well done! Scroll up to review your answers.'; }
+    else if(pct>=40)   { title='📖 Keep Practicing!'; msg='Good effort. Review the lesson and try again.'; }
+    else               { title="💪 Don't Give Up!";   msg="Keep studying — you'll improve next time!"; }
+    document.getElementById('resultTitle').textContent=title;
+    document.getElementById('resultMsg').textContent=msg;
+    document.getElementById('resultPanel').style.display='block';
+    document.getElementById('resultPanel').scrollIntoView({behavior:'smooth'});
+  }
+  function retryQuiz() {
+    document.querySelectorAll('.option').forEach(o => {
+      o.classList.remove('selected','correct','wrong','disabled');
+      o.setAttribute('onclick','selectOption(this)');
+    });
+    document.getElementById('progressBar').style.width='0%';
+    document.getElementById('submitBtn').disabled=false;
+    document.getElementById('resultPanel').style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

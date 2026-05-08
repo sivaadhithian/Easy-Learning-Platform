@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laws of Motion – Science Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:   #2D9B4F;
+    --lime:    #84CC16;
+    --emerald: #10B981;
+    --forest:  #166534;
+    --amber:   #F59E0B;
+    --orange:  #EA580C;
+    --brown:   #78350F;
+    --dark:    #0F1A0B;
+    --card-bg: #FFFFFF;
+    --shadow:  0 8px 32px rgba(0,0,0,.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'Nunito',sans-serif;
+    background:#F0FDF4;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  header {
+    background:linear-gradient(135deg, #166534 0%, #2D9B4F 50%, #84CC16 100%);
+    padding:18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 4px 20px rgba(45,155,79,.4);
+    position:sticky; top:0; z-index:100;
+  }
+  header h1 {
+    font-family:'Fredoka One',cursive;
+    font-size:1.8rem; color:#fff; letter-spacing:1px;
+    text-shadow:2px 2px 0 rgba(0,0,0,.15);
+  }
+  .progress-wrap { display:flex; align-items:center; gap:12px; }
+  .page-badge {
+    background:rgba(255,255,255,.25); border:2px solid rgba(255,255,255,.6);
+    color:#fff; font-weight:800; font-size:.95rem;
+    border-radius:50px; padding:5px 16px; backdrop-filter:blur(4px);
+  }
+  .progress-bar-outer {
+    width:140px; height:10px; background:rgba(255,255,255,.3);
+    border-radius:99px; overflow:hidden;
+  }
+  .progress-bar-inner {
+    height:100%; background:var(--amber);
+    border-radius:99px; transition:width .4s ease;
+  }
+
+  .stage { max-width:900px; margin:40px auto 30px; padding:0 20px; }
+
+  .slide { display:none; animation:slideIn .45s cubic-bezier(.22,1,.36,1); }
+  .slide.active { display:block; }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(28px) scale(.97); }
+    to   { opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .card {
+    background:var(--card-bg); border-radius:28px;
+    box-shadow:var(--shadow); overflow:hidden; border:3px solid transparent;
+  }
+  .card-header {
+    padding:28px 36px 20px; display:flex; align-items:center; gap:18px;
+  }
+  .topic-icon {
+    width:64px; height:64px; border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; font-size:2rem;
+  }
+  .card-header h2 {
+    font-family:'Fredoka One',cursive; font-size:2rem; line-height:1.15;
+  }
+  .card-body {
+    display:grid; grid-template-columns:1fr 340px;
+    gap:0; border-top:2px solid #E8F5E9;
+  }
+  @media(max-width:700px){
+    .card-body { grid-template-columns:1fr; }
+    .slide-art { border-left:none!important; border-top:2px solid #E8F5E9; }
+  }
+  .slide-text { padding:30px 36px; }
+  .slide-text p { font-size:1.05rem; line-height:1.75; color:#333; margin-bottom:14px; }
+  .fact-box {
+    border-radius:16px; padding:16px 20px; margin:18px 0;
+    font-weight:700; font-size:.97rem; border-left:5px solid; line-height:1.55;
+  }
+  .key-list { list-style:none; margin:14px 0; }
+  .key-list li {
+    padding:9px 14px 9px 42px; position:relative;
+    font-size:1rem; color:#333; line-height:1.5;
+    margin-bottom:8px; border-radius:10px; background:#F0FDF4;
+  }
+  .key-list li::before { content:attr(data-icon); position:absolute; left:12px; top:9px; font-size:1.1rem; }
+
+  .slide-art {
+    border-left:2px solid #E8F5E9;
+    display:flex; align-items:center; justify-content:center;
+    padding:30px 24px; background:#F8FFF8;
+  }
+  .slide-art svg { width:100%; max-width:280px; height:auto; filter:drop-shadow(0 6px 18px rgba(0,0,0,.1)); }
+
+  /* Quiz box */
+  .quiz-box {
+    background:#ECFDF5; border:2px dashed var(--green);
+    border-radius:18px; padding:20px 24px; margin-top:20px;
+  }
+  .quiz-box p.q-label {
+    font-weight:800; color:var(--green); margin-bottom:12px;
+    font-size:.95rem; text-transform:uppercase; letter-spacing:.5px;
+  }
+  .quiz-box p.question { font-size:1.05rem; font-weight:700; color:#222; margin-bottom:14px; }
+  .quiz-opts { display:flex; flex-direction:column; gap:8px; }
+  .quiz-opts button {
+    background:#fff; border:2px solid #BBF7D0;
+    border-radius:12px; padding:10px 16px;
+    font-family:'Nunito',sans-serif; font-size:.97rem; font-weight:600;
+    color:#333; cursor:pointer; text-align:left; transition:all .2s;
+  }
+  .quiz-opts button:hover { border-color:var(--green); background:#ECFDF5; }
+  .quiz-opts button.correct { background:#DFFAEE; border-color:var(--emerald); color:#065F46; }
+  .quiz-opts button.wrong   { background:#FDE8EB; border-color:#EF233C; color:#B91C1C; }
+  .quiz-feedback { margin-top:10px; font-weight:700; font-size:.95rem; display:none; }
+
+  /* Nav */
+  .nav-bar { display:flex; justify-content:space-between; align-items:center; margin-top:28px; padding:0 4px; }
+  .nav-btn {
+    display:flex; align-items:center; gap:8px;
+    padding:13px 28px; border-radius:50px; border:none;
+    font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800;
+    cursor:pointer; transition:transform .15s, box-shadow .15s;
+    box-shadow:0 4px 14px rgba(0,0,0,.15);
+  }
+  .nav-btn:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(0,0,0,.2); }
+  .nav-btn.prev { background:#fff; color:var(--dark); }
+  .nav-btn.next { background:linear-gradient(135deg,var(--green),var(--lime)); color:#fff; }
+  .nav-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+  .dots { display:flex; gap:7px; }
+  .dot {
+    width:10px; height:10px; border-radius:50%;
+    background:#BBF7D0; cursor:pointer; transition:background .25s, transform .25s;
+  }
+  .dot.active { background:var(--green); transform:scale(1.4); }
+
+  /* Themes */
+  .theme-green .card        { border-color:#BBF7D0; }
+  .theme-green .card-header { background:linear-gradient(135deg,#ECFDF5,#D1FAE5); }
+  .theme-green .card-header h2 { color:var(--green); }
+  .theme-green .topic-icon  { background:linear-gradient(135deg,var(--green),var(--emerald)); }
+  .theme-green .fact-box    { background:#ECFDF5; border-color:var(--green); color:var(--forest); }
+
+  .theme-emerald .card        { border-color:#6EE7B7; }
+  .theme-emerald .card-header { background:linear-gradient(135deg,#D1FAE5,#A7F3D0); }
+  .theme-emerald .card-header h2 { color:#065F46; }
+  .theme-emerald .topic-icon  { background:linear-gradient(135deg,var(--emerald),#34D399); }
+  .theme-emerald .fact-box    { background:#D1FAE5; border-color:var(--emerald); color:#064E3B; }
+
+  .theme-lime .card        { border-color:#D9F99D; }
+  .theme-lime .card-header { background:linear-gradient(135deg,#F7FEE7,#ECFCCB); }
+  .theme-lime .card-header h2 { color:#3F6212; }
+  .theme-lime .topic-icon  { background:linear-gradient(135deg,var(--lime),#A3E635); }
+  .theme-lime .fact-box    { background:#F7FEE7; border-color:var(--lime); color:#365314; }
+
+  .theme-amber .card        { border-color:#FDE68A; }
+  .theme-amber .card-header { background:linear-gradient(135deg,#FFFBEB,#FEF3C7); }
+  .theme-amber .card-header h2 { color:#92400E; }
+  .theme-amber .topic-icon  { background:linear-gradient(135deg,var(--amber),#FBBF24); }
+  .theme-amber .fact-box    { background:#FFFBEB; border-color:var(--amber); color:#78350F; }
+
+  .theme-forest .card        { border-color:#86EFAC; }
+  .theme-forest .card-header { background:linear-gradient(135deg,#F0FDF4,#DCFCE7); }
+  .theme-forest .card-header h2 { color:var(--forest); }
+  .theme-forest .topic-icon  { background:linear-gradient(135deg,var(--forest),var(--green)); }
+  .theme-forest .fact-box    { background:#F0FDF4; border-color:var(--forest); color:#14532D; }
+
+  .theme-orange .card        { border-color:#FDBA74; }
+  .theme-orange .card-header { background:linear-gradient(135deg,#FFF7ED,#FFEDD5); }
+  .theme-orange .card-header h2 { color:var(--orange); }
+  .theme-orange .topic-icon  { background:linear-gradient(135deg,var(--orange),#FB923C); }
+  .theme-orange .fact-box    { background:#FFF7ED; border-color:var(--orange); color:#7C2D12; }
+
+  /* Congrats */
+  .congrats-wrap { text-align:center; padding:60px 40px; }
+  .congrats-wrap h2 {
+    font-family:'Fredoka One',cursive; font-size:2.8rem;
+    background:linear-gradient(135deg,var(--green),var(--lime));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:16px;
+  }
+  .congrats-wrap p { font-size:1.15rem; color:#555; margin-bottom:30px; }
+  .star-row { font-size:2.8rem; margin-bottom:20px; }
+  .restart-btn {
+    background:linear-gradient(135deg,var(--green),var(--lime));
+    color:#fff; border:none; border-radius:50px;
+    padding:14px 36px; font-family:'Nunito',sans-serif;
+    font-size:1.1rem; font-weight:800; cursor:pointer;
+    box-shadow:0 6px 20px rgba(45,155,79,.4); transition:transform .15s;
+  }
+  .restart-btn:hover { transform:scale(1.04); }
+
+  /* Newton law highlight cards */
+  .law-cards { display:flex; flex-direction:column; gap:12px; margin:14px 0; }
+  .law-card {
+    border-radius:14px; padding:14px 18px;
+    border-left:5px solid; font-size:.97rem; line-height:1.55;
+  }
+  .law-card strong { display:block; font-size:1rem; margin-bottom:4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚙️ Laws of Motion</h1>
+  <div class="progress-wrap">
+    <div class="page-badge" id="pageBadge">1 / 10</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:10%"></div>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- SLIDE 1 – What is Motion? -->
+  <div class="slide active theme-green" data-index="0">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🏃</div>
+        <h2>What is Motion?</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>An object is said to be in <strong>motion</strong> when its position changes with respect to a reference point over time. Motion is everywhere — from planets orbiting the sun to a rolling ball!</p>
+          <div class="fact-box">
+            <strong>Key Quantities:</strong> Distance · Displacement · Speed · Velocity · Acceleration
+          </div>
+          <ul class="key-list">
+            <li data-icon="📏"><strong>Distance</strong>: Total path length covered (scalar — only magnitude).</li>
+            <li data-icon="➡️"><strong>Displacement</strong>: Shortest path from start to end (vector — has direction).</li>
+            <li data-icon="⚡"><strong>Speed</strong>: Distance ÷ Time (scalar). <strong>Velocity</strong>: Displacement ÷ Time (vector).</li>
+            <li data-icon="🔢"><strong>Acceleration</strong>: Rate of change of velocity. Can be positive (speeding up) or negative (slowing down).</li>
+          </ul>
+          <div class="quiz-box">
+            <p class="q-label">🤔 Quick Check</p>
+            <p class="question">Which of these is a vector quantity?</p>
+            <div class="quiz-opts">
+              <button onclick="checkAns(this,false)">A) Speed</button>
+              <button onclick="checkAns(this,false)">B) Distance</button>
+              <button onclick="checkAns(this,true)">C) Velocity</button>
+            </div>
+          </div>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#ECFDF5"/>
+            <!-- road / track -->
+            <rect x="20" y="185" width="200" height="14" rx="7" fill="#A3A3A3"/>
+            <line x1="120" y1="185" x2="120" y2="199" stroke="white" stroke-width="3" stroke-dasharray="6,4"/>
+            <!-- car body -->
+            <rect x="55" y="155" width="90" height="34" rx="12" fill="#2D9B4F"/>
+            <rect x="70" y="138" width="60" height="25" rx="10" fill="#10B981"/>
+            <!-- windows -->
+            <rect x="76" y="143" width="20" height="14" rx="4" fill="#BFDBFE" opacity=".8"/>
+            <rect x="104" y="143" width="20" height="14" rx="4" fill="#BFDBFE" opacity=".8"/>
+            <!-- wheels -->
+            <circle cx="80" cy="194" r="14" fill="#374151" stroke="#9CA3AF" stroke-width="3"/>
+            <circle cx="80" cy="194" r="6" fill="#6B7280"/>
+            <circle cx="160" cy="194" r="14" fill="#374151" stroke="#9CA3AF" stroke-width="3"/>
+            <circle cx="160" cy="194" r="6" fill="#6B7280"/>
+            <!-- speed arrows -->
+            <line x1="160" y1="168" x2="210" y2="168" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#vArr)"/>
+            <defs>
+              <marker id="vArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/>
+              </marker>
+            </defs>
+            <text x="185" y="162" font-size="9" fill="#92400E" font-family="Nunito" font-weight="700">velocity</text>
+            <!-- reference point -->
+            <circle cx="20" cy="216" r="6" fill="#EA580C"/>
+            <text x="28" y="230" font-size="9" fill="#7C2D12" font-family="Nunito" font-weight="700">Reference point</text>
+            <!-- distance label -->
+            <line x1="20" y1="240" x2="100" y2="240" stroke="#2D9B4F" stroke-width="2"/>
+            <text x="55" y="255" text-anchor="middle" font-size="9" fill="#166534" font-family="Nunito" font-weight="700">displacement</text>
+            <text x="120" y="280" text-anchor="middle" font-size="13" fill="#166534" font-family="Fredoka One">Position changes = Motion!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 – Newton's First Law -->
+  <div class="slide theme-emerald" data-index="1">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">1️⃣</div>
+        <h2>Newton's First Law – Inertia</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Newton's First Law</strong> (Law of Inertia): An object at rest stays at rest, and an object in motion stays in motion at constant velocity, <em>unless acted upon by an external net force</em>.</p>
+          <div class="fact-box">
+            <strong>Inertia</strong> is the tendency of an object to resist changes in its state of motion. More mass = more inertia!
+          </div>
+          <ul class="key-list">
+            <li data-icon="💺">When a bus brakes suddenly, passengers lurch forward — their bodies want to keep moving (inertia)!</li>
+            <li data-icon="🏈">A ball rolling on a frictionless surface would roll forever — no net force to stop it.</li>
+            <li data-icon="🌍">Planets orbit the sun in a near-straight line due to inertia; gravity curves their path.</li>
+          </ul>
+          <p><em>"An object at rest stays at rest..."</em> — This is why you need to <strong>apply a force</strong> to start something moving!</p>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#D1FAE5"/>
+            <!-- stationary block on surface -->
+            <rect x="30" y="80" width="180" height="16" rx="4" fill="#6B7280"/>
+            <rect x="75" y="44" width="70" height="40" rx="8" fill="#10B981"/>
+            <text x="110" y="69" text-anchor="middle" font-size="12" fill="white" font-family="Nunito" font-weight="800">BLOCK</text>
+            <!-- no force arrows on left -->
+            <text x="30" y="42" font-size="9" fill="#065F46" font-family="Nunito" font-weight="700">No force → stays at rest</text>
+            <text x="30" y="55" font-size="20">😴</text>
+            <!-- divider -->
+            <line x1="20" y1="115" x2="220" y2="115" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <!-- moving scenario -->
+            <rect x="20" y="185" width="200" height="14" rx="7" fill="#9CA3AF" opacity=".4"/>
+            <rect x="55" y="153" width="70" height="36" rx="10" fill="#2D9B4F"/>
+            <text x="90" y="175" text-anchor="middle" font-size="10" fill="white" font-family="Nunito" font-weight="800">MOVING</text>
+            <!-- velocity arrow -->
+            <line x1="130" y1="168" x2="200" y2="168" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" marker-end="url(#mArr)"/>
+            <defs>
+              <marker id="mArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/>
+              </marker>
+            </defs>
+            <text x="160" y="162" font-size="9" fill="#92400E" font-family="Nunito" font-weight="700">v = const</text>
+            <text x="22" y="210" font-size="9" fill="#065F46" font-family="Nunito" font-weight="700">No friction → keeps moving!</text>
+            <text x="120" y="255" text-anchor="middle" font-size="22">🚀</text>
+            <text x="120" y="285" text-anchor="middle" font-size="13" fill="#065F46" font-family="Fredoka One">Inertia resists change!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 – Newton's Second Law -->
+  <div class="slide theme-lime" data-index="2">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">2️⃣</div>
+        <h2>Newton's Second Law – F = ma</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Newton's Second Law:</strong> The acceleration of an object is directly proportional to the net force applied and inversely proportional to its mass.</p>
+          <div class="fact-box">
+            <strong>F = ma</strong> &nbsp;|&nbsp; Force (N) = Mass (kg) × Acceleration (m/s²)<br>
+            <em>1 Newton = 1 kg·m/s²</em>
+          </div>
+          <ul class="key-list">
+            <li data-icon="⬆️">Bigger force → bigger acceleration (same mass).</li>
+            <li data-icon="⬇️">Bigger mass → smaller acceleration (same force).</li>
+            <li data-icon="🏋️">Pushing a car is much harder than pushing a bicycle — same force, different mass!</li>
+            <li data-icon="🚀">Rockets burn fuel to create a massive force to accelerate their huge mass into orbit.</li>
+          </ul>
+          <p>This law helps engineers design everything from car brakes to space rockets — it's one of the most useful equations in physics!</p>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F7FEE7"/>
+            <!-- equation display -->
+            <rect x="30" y="25" width="180" height="55" rx="14" fill="#166534"/>
+            <text x="120" y="48" text-anchor="middle" font-size="18" fill="#84CC16" font-family="Fredoka One">F = m × a</text>
+            <text x="120" y="68" text-anchor="middle" font-size="10" fill="#A3E635" font-family="Nunito">Force = Mass × Acceleration</text>
+            <!-- box being pushed -->
+            <rect x="20" y="160" width="200" height="14" rx="5" fill="#D1D5DB"/>
+            <rect x="85" y="124" width="70" height="40" rx="8" fill="#3F6212"/>
+            <text x="120" y="148" text-anchor="middle" font-size="10" fill="white" font-family="Nunito" font-weight="800">m = 10 kg</text>
+            <!-- force arrow -->
+            <line x1="22" y1="144" x2="82" y2="144" stroke="#EA580C" stroke-width="4" stroke-linecap="round" marker-end="url(#fArr)"/>
+            <defs>
+              <marker id="fArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/>
+              </marker>
+              <marker id="aArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/>
+              </marker>
+            </defs>
+            <text x="48" y="138" text-anchor="middle" font-size="10" fill="#7C2D12" font-family="Nunito" font-weight="700">F=20N</text>
+            <!-- acceleration result -->
+            <line x1="158" y1="144" x2="218" y2="144" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" marker-end="url(#aArr)"/>
+            <text x="185" y="138" text-anchor="middle" font-size="10" fill="#78350F" font-family="Nunito" font-weight="700">a=2 m/s²</text>
+            <!-- worked example -->
+            <rect x="20" y="190" width="200" height="60" rx="12" fill="#ECFDF5" stroke="#84CC16" stroke-width="1.5"/>
+            <text x="30" y="208" font-size="10" fill="#3F6212" font-family="Nunito" font-weight="700">Example:</text>
+            <text x="30" y="223" font-size="10" fill="#166534" font-family="Nunito">F = 20 N, m = 10 kg</text>
+            <text x="30" y="238" font-size="10" fill="#166534" font-family="Nunito">a = F/m = 20/10 = 2 m/s²</text>
+            <text x="120" y="280" text-anchor="middle" font-size="13" fill="#3F6212" font-family="Fredoka One">More force = More push!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 – Newton's Third Law -->
+  <div class="slide theme-green" data-index="3">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">3️⃣</div>
+        <h2>Newton's Third Law – Action & Reaction</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Newton's Third Law:</strong> For every action, there is an <em>equal and opposite reaction</em>. Forces always come in pairs — you cannot have a force without a counter-force!</p>
+          <div class="fact-box">
+            Action & Reaction forces act on <strong>different objects</strong> — that's why they don't cancel out!
+          </div>
+          <ul class="key-list">
+            <li data-icon="🚀">A rocket expels gas downward (action) → gas pushes rocket upward (reaction)!</li>
+            <li data-icon="🏊">A swimmer pushes water backward (action) → water pushes swimmer forward (reaction).</li>
+            <li data-icon="🪜">You stand on the floor → you push Earth down; Earth pushes you up with equal force (normal force).</li>
+            <li data-icon="🔫">When a gun fires, the bullet goes forward and the gun recoils backward.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#ECFDF5"/>
+            <!-- two blocks -->
+            <rect x="25" y="110" width="70" height="45" rx="10" fill="#10B981"/>
+            <text x="60" y="137" text-anchor="middle" font-size="11" fill="white" font-family="Nunito" font-weight="800">Block A</text>
+            <rect x="145" y="110" width="70" height="45" rx="10" fill="#2D9B4F"/>
+            <text x="180" y="137" text-anchor="middle" font-size="11" fill="white" font-family="Nunito" font-weight="800">Block B</text>
+            <!-- surface -->
+            <rect x="20" y="155" width="200" height="10" rx="4" fill="#9CA3AF" opacity=".5"/>
+            <!-- action arrow (A pushes B) -->
+            <line x1="97" y1="128" x2="143" y2="128" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#act)"/>
+            <text x="120" y="122" text-anchor="middle" font-size="9" fill="#78350F" font-family="Nunito" font-weight="700">Action →</text>
+            <!-- reaction arrow (B pushes A) -->
+            <line x1="143" y1="142" x2="97" y2="142" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round" marker-end="url(#rea)"/>
+            <text x="120" y="155" text-anchor="middle" font-size="9" fill="#7C2D12" font-family="Nunito" font-weight="700">← Reaction</text>
+            <defs>
+              <marker id="act" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/></marker>
+              <marker id="rea" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/></marker>
+              <marker id="roc" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#6B21A8"/></marker>
+            </defs>
+            <!-- rocket example -->
+            <text x="60" y="210" text-anchor="middle" font-size="28">🚀</text>
+            <line x1="60" y1="230" x2="60" y2="260" stroke="#EA580C" stroke-width="3" stroke-linecap="round" marker-end="url(#roc)"/>
+            <line x1="60" y1="195" x2="60" y2="165" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" marker-end="url(#act)"/>
+            <text x="70" y="258" font-size="9" fill="#7C2D12" font-family="Nunito" font-weight="700">gas expelled ↓</text>
+            <text x="70" y="185" font-size="9" fill="#78350F" font-family="Nunito" font-weight="700">rocket goes ↑</text>
+            <text x="170" y="240" text-anchor="middle" font-size="22">🏊</text>
+            <text x="120" y="290" text-anchor="middle" font-size="13" fill="#166534" font-family="Fredoka One">Every action has reaction!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 – Momentum -->
+  <div class="slide theme-amber" data-index="4">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">💥</div>
+        <h2>Momentum</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Momentum</strong> is the "quantity of motion" an object has. A heavy truck moving slowly can have the same momentum as a small car moving fast!</p>
+          <div class="fact-box">
+            <strong>p = mv</strong> &nbsp;|&nbsp; Momentum = Mass × Velocity<br>
+            Unit: kg·m/s &nbsp;|&nbsp; Momentum is a <em>vector</em> quantity.
+          </div>
+          <ul class="key-list">
+            <li data-icon="📌"><strong>Law of Conservation of Momentum:</strong> In a closed system with no external forces, total momentum before = total momentum after a collision.</li>
+            <li data-icon="🎱">When billiard balls collide, momentum transfers between them — the total stays the same!</li>
+            <li data-icon="🚂">A train has huge momentum even at low speed because of its enormous mass.</li>
+            <li data-icon="🔫">Gun recoil: bullet gains forward momentum; gun gains equal backward momentum.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFFBEB"/>
+            <!-- equation -->
+            <rect x="25" y="20" width="190" height="50" rx="14" fill="#92400E"/>
+            <text x="120" y="43" text-anchor="middle" font-size="18" fill="#FDE68A" font-family="Fredoka One">p = m × v</text>
+            <text x="120" y="60" text-anchor="middle" font-size="10" fill="#FEF3C7" font-family="Nunito">Momentum = Mass × Velocity</text>
+            <!-- billiard collision -->
+            <circle cx="70" cy="140" r="25" fill="#F59E0B" stroke="#D97706" stroke-width="2.5"/>
+            <text x="70" y="144" text-anchor="middle" font-size="10" fill="white" font-family="Nunito" font-weight="800">m=2kg</text>
+            <circle cx="165" cy="140" r="20" fill="#2D9B4F" stroke="#166534" stroke-width="2"/>
+            <text x="165" y="144" text-anchor="middle" font-size="9" fill="white" font-family="Nunito" font-weight="800">m=1kg</text>
+            <!-- velocity before -->
+            <line x1="98" y1="140" x2="140" y2="140" stroke="#EA580C" stroke-width="3" stroke-linecap="round" marker-end="url(#momA)"/>
+            <text x="118" y="133" text-anchor="middle" font-size="9" fill="#7C2D12" font-family="Nunito" font-weight="700">v=3m/s</text>
+            <defs>
+              <marker id="momA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/></marker>
+              <marker id="momB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/></marker>
+            </defs>
+            <!-- after collision -->
+            <text x="120" y="180" text-anchor="middle" font-size="10" fill="#78350F" font-family="Nunito" font-weight="700">After collision:</text>
+            <line x1="90" y1="200" x2="150" y2="200" stroke="#EA580C" stroke-width="3" stroke-linecap="round" marker-end="url(#momB)"/>
+            <text x="118" y="218" text-anchor="middle" font-size="9" fill="#78350F" font-family="Nunito" font-weight="700">momentum transferred!</text>
+            <!-- conservation statement -->
+            <rect x="20" y="235" width="200" height="35" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="120" y="250" text-anchor="middle" font-size="9" fill="#78350F" font-family="Nunito" font-weight="700">p_before = p_after</text>
+            <text x="120" y="263" text-anchor="middle" font-size="9" fill="#78350F" font-family="Nunito">(Law of Conservation)</text>
+            <text x="120" y="290" text-anchor="middle" font-size="12" fill="#92400E" font-family="Fredoka One">Momentum is conserved!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 – Force & Types -->
+  <div class="slide theme-forest" data-index="5">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">💪</div>
+        <h2>Forces & Their Types</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>A <strong>force</strong> is a push or pull on an object. Forces can change an object's speed, direction, or shape. They always act in pairs (Newton's 3rd Law)!</p>
+          <div class="fact-box">
+            <strong>Unit of Force:</strong> Newton (N) &nbsp;|&nbsp; Force is a <em>vector</em> — it has both magnitude and direction.
+          </div>
+          <ul class="key-list">
+            <li data-icon="🌍"><strong>Gravity:</strong> Pulls objects toward Earth's centre. F = mg (weight).</li>
+            <li data-icon="📐"><strong>Normal Force:</strong> Surface pushes back on an object resting on it (perpendicular).</li>
+            <li data-icon="🔶"><strong>Friction:</strong> Opposes motion between surfaces in contact. Can be static or kinetic.</li>
+            <li data-icon="🔗"><strong>Tension:</strong> Force transmitted through a rope or string.</li>
+            <li data-icon="🧲"><strong>Applied Force:</strong> A direct push or pull by a person or object.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F0FDF4"/>
+            <!-- central block -->
+            <rect x="85" y="115" width="70" height="50" rx="10" fill="#166534"/>
+            <text x="120" y="144" text-anchor="middle" font-size="10" fill="white" font-family="Nunito" font-weight="800">OBJECT</text>
+            <!-- gravity (down) -->
+            <line x1="120" y1="165" x2="120" y2="210" stroke="#1D4ED8" stroke-width="3.5" marker-end="url(#gArr)"/>
+            <text x="128" y="197" font-size="9" fill="#1D4ED8" font-family="Nunito" font-weight="700">Weight (mg)</text>
+            <!-- normal (up) -->
+            <line x1="120" y1="115" x2="120" y2="70" stroke="#16A34A" stroke-width="3.5" marker-end="url(#nArr)"/>
+            <text x="128" y="86" font-size="9" fill="#16A34A" font-family="Nunito" font-weight="700">Normal</text>
+            <!-- friction (left) -->
+            <line x1="85" y1="140" x2="40" y2="140" stroke="#EA580C" stroke-width="3.5" marker-end="url(#frictArr)"/>
+            <text x="42" y="133" font-size="9" fill="#EA580C" font-family="Nunito" font-weight="700">Friction</text>
+            <!-- applied (right) -->
+            <line x1="155" y1="140" x2="200" y2="140" stroke="#F59E0B" stroke-width="3.5" marker-end="url(#appArr)"/>
+            <text x="157" y="133" font-size="9" fill="#92400E" font-family="Nunito" font-weight="700">Applied</text>
+            <defs>
+              <marker id="gArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1D4ED8"/></marker>
+              <marker id="nArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#16A34A"/></marker>
+              <marker id="frictArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/></marker>
+              <marker id="appArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/></marker>
+            </defs>
+            <!-- surface line -->
+            <rect x="20" y="215" width="200" height="8" rx="4" fill="#9CA3AF" opacity=".6"/>
+            <text x="120" y="250" text-anchor="middle" font-size="11" fill="#166534" font-family="Nunito" font-weight="700">Free Body Diagram</text>
+            <text x="120" y="275" text-anchor="middle" font-size="13" fill="#14532D" font-family="Fredoka One">All forces on one object!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 – Friction -->
+  <div class="slide theme-orange" data-index="6">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔶</div>
+        <h2>Friction</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Friction</strong> is a force that opposes the relative motion between two surfaces in contact. It acts parallel to the surface and opposite to the direction of motion.</p>
+          <div class="fact-box">
+            <strong>f = μN</strong> &nbsp;|&nbsp; Friction = Coefficient of friction × Normal force<br>
+            μ (mu) depends on the surfaces in contact.
+          </div>
+          <ul class="key-list">
+            <li data-icon="🛑"><strong>Static Friction:</strong> Prevents an object from starting to move. Strongest type of friction.</li>
+            <li data-icon="🔄"><strong>Kinetic Friction:</strong> Acts on a moving object. Slightly less than static friction.</li>
+            <li data-icon="✅"><strong>Useful Friction:</strong> Walking, car brakes, writing with a pencil, holding objects.</li>
+            <li data-icon="❌"><strong>Harmful Friction:</strong> Wears out machine parts, reduces efficiency. Fixed with lubricants (oil).</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFF7ED"/>
+            <!-- rough surface -->
+            <rect x="20" y="170" width="200" height="20" rx="5" fill="#92400E"/>
+            <!-- bumps indicating rough surface -->
+            <path d="M20 170 Q35 160 50 170 Q65 160 80 170 Q95 160 110 170 Q125 160 140 170 Q155 160 170 170 Q185 160 200 170 Q215 160 220 170" stroke="#78350F" stroke-width="2" fill="none"/>
+            <!-- box -->
+            <rect x="75" y="130" width="80" height="44" rx="10" fill="#EA580C"/>
+            <text x="115" y="156" text-anchor="middle" font-size="11" fill="white" font-family="Nunito" font-weight="800">BOX</text>
+            <!-- applied force -->
+            <line x1="22" y1="150" x2="72" y2="150" stroke="#2D9B4F" stroke-width="3.5" stroke-linecap="round" marker-end="url(#pushArr)"/>
+            <text x="44" y="143" text-anchor="middle" font-size="9" fill="#166534" font-family="Nunito" font-weight="700">Push →</text>
+            <!-- friction -->
+            <line x1="158" y1="152" x2="215" y2="152" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round" marker-end="url(#fricB)"/>
+            <text x="184" y="145" text-anchor="middle" font-size="9" fill="#1E3A8A" font-family="Nunito" font-weight="700">← Friction</text>
+            <defs>
+              <marker id="pushArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2D9B4F"/></marker>
+              <marker id="fricB" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto"><path d="M8,0 L8,6 L0,3 z" fill="#1D4ED8"/></marker>
+            </defs>
+            <!-- uses of friction -->
+            <text x="120" y="215" text-anchor="middle" font-size="10" fill="#7C2D12" font-family="Nunito" font-weight="700">Friction in daily life:</text>
+            <text x="50" y="240" text-anchor="middle" font-size="20">🚗</text>
+            <text x="120" y="240" text-anchor="middle" font-size="20">✏️</text>
+            <text x="190" y="240" text-anchor="middle" font-size="20">👟</text>
+            <text x="50" y="258" text-anchor="middle" font-size="9" fill="#7C2D12" font-family="Nunito">Brakes</text>
+            <text x="120" y="258" text-anchor="middle" font-size="9" fill="#7C2D12" font-family="Nunito">Writing</text>
+            <text x="190" y="258" text-anchor="middle" font-size="9" fill="#7C2D12" font-family="Nunito">Walking</text>
+            <text x="120" y="285" text-anchor="middle" font-size="13" fill="#7C2D12" font-family="Fredoka One">f = μN</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 – Gravity & Weight -->
+  <div class="slide theme-forest" data-index="7">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🌍</div>
+        <h2>Gravity & Weight</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Gravity</strong> is a universal force of attraction between all objects with mass. On Earth, it pulls everything toward the centre with an acceleration of <strong>g = 9.8 m/s²</strong>.</p>
+          <div class="fact-box">
+            <strong>Weight (W) = mg</strong> &nbsp;|&nbsp; Weight is a force, not the same as mass!<br>
+            Mass (kg) is constant everywhere. Weight (N) changes with gravity!
+          </div>
+          <ul class="key-list">
+            <li data-icon="⚖️"><strong>Mass</strong>: Amount of matter in an object. Always the same (kg).</li>
+            <li data-icon="🏋️"><strong>Weight</strong>: The gravitational pull on the mass. W = mg (Newtons).</li>
+            <li data-icon="🌙">On the Moon, g = 1.6 m/s² — you'd weigh 6 times less but your mass stays the same!</li>
+            <li data-icon="🛰️">Astronauts in orbit feel "weightless" because they are in free-fall around Earth.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F0FDF4"/>
+            <!-- Earth -->
+            <circle cx="120" cy="220" r="60" fill="#2D9B4F" opacity=".85"/>
+            <circle cx="120" cy="220" r="60" fill="none" stroke="#166534" stroke-width="2"/>
+            <!-- water patches -->
+            <path d="M90 195 Q100 180 120 185 Q140 175 150 195" fill="#3B82F6" opacity=".6"/>
+            <!-- person/mass above -->
+            <text x="120" y="95" text-anchor="middle" font-size="26">🧑</text>
+            <!-- gravity arrow -->
+            <line x1="120" y1="110" x2="120" y2="155" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round" marker-end="url(#gravArr)"/>
+            <defs>
+              <marker id="gravArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/></marker>
+            </defs>
+            <text x="128" y="136" font-size="10" fill="#7C2D12" font-family="Nunito" font-weight="700">g = 9.8 m/s²</text>
+            <!-- W = mg -->
+            <text x="120" y="75" text-anchor="middle" font-size="14" fill="#166534" font-family="Fredoka One">W = mg</text>
+            <!-- mass label -->
+            <text x="52" y="105" font-size="9" fill="#065F46" font-family="Nunito" font-weight="700">Mass: 60 kg (same anywhere)</text>
+            <text x="52" y="118" font-size="9" fill="#7C2D12" font-family="Nunito" font-weight="700">Weight on Earth: 588 N</text>
+            <text x="52" y="131" font-size="9" fill="#1D4ED8" font-family="Nunito" font-weight="700">Weight on Moon: 96 N</text>
+            <text x="120" y="285" text-anchor="middle" font-size="13" fill="#166534" font-family="Fredoka One">Mass ≠ Weight!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 – Uniform Circular Motion -->
+  <div class="slide theme-emerald" data-index="8">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔄</div>
+        <h2>Uniform Circular Motion</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>When an object moves in a circle at <em>constant speed</em>, it is in <strong>uniform circular motion</strong>. Even though speed is constant, velocity changes direction continuously — so there IS acceleration!</p>
+          <div class="fact-box">
+            <strong>Centripetal Acceleration:</strong> a = v²/r &nbsp;|&nbsp; <strong>Centripetal Force:</strong> F = mv²/r<br>
+            Always directed toward the <em>centre</em> of the circle.
+          </div>
+          <ul class="key-list">
+            <li data-icon="🌍">Earth orbiting the Sun is uniform circular motion — gravity provides centripetal force.</li>
+            <li data-icon="🚗">When a car turns, friction provides the centripetal force to curve the path.</li>
+            <li data-icon="🪁">Swinging a ball on a string — tension is the centripetal force.</li>
+            <li data-icon="⚠️">If the centripetal force is removed (string snaps), the object flies off in a straight line (Newton's 1st Law)!</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#D1FAE5"/>
+            <!-- circle path -->
+            <circle cx="120" cy="145" r="70" fill="none" stroke="#A7F3D0" stroke-width="2.5" stroke-dasharray="8,5"/>
+            <!-- center -->
+            <circle cx="120" cy="145" r="6" fill="#166534"/>
+            <text x="128" y="150" font-size="9" fill="#166534" font-family="Nunito" font-weight="700">Centre</text>
+            <!-- moving ball (top) -->
+            <circle cx="120" cy="75" r="14" fill="#10B981" stroke="#065F46" stroke-width="2"/>
+            <text x="120" y="79" text-anchor="middle" font-size="9" fill="white" font-family="Nunito" font-weight="700">m</text>
+            <!-- radius line -->
+            <line x1="120" y1="89" x2="120" y2="139" stroke="#166534" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="125" y="115" font-size="9" fill="#166534" font-family="Nunito" font-weight="700">r</text>
+            <!-- centripetal force arrow (toward centre) -->
+            <line x1="120" y1="89" x2="120" y2="133" stroke="#EA580C" stroke-width="3" stroke-linecap="round" marker-end="url(#cpArr)"/>
+            <defs>
+              <marker id="cpArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EA580C"/></marker>
+              <marker id="velArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/></marker>
+            </defs>
+            <text x="132" y="94" font-size="9" fill="#7C2D12" font-family="Nunito" font-weight="700">F_c</text>
+            <!-- velocity arrow (tangent) -->
+            <line x1="120" y1="75" x2="165" y2="75" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" marker-end="url(#velArr)"/>
+            <text x="150" y="68" font-size="9" fill="#78350F" font-family="Nunito" font-weight="700">v (tangent)</text>
+            <!-- formula box -->
+            <rect x="20" y="235" width="200" height="40" rx="12" fill="#065F46" opacity=".9"/>
+            <text x="120" y="252" text-anchor="middle" font-size="12" fill="#84CC16" font-family="Fredoka One">F = mv²/r</text>
+            <text x="120" y="268" text-anchor="middle" font-size="9" fill="#A7F3D0" font-family="Nunito">Always points to centre!</text>
+            <text x="120" y="292" text-anchor="middle" font-size="13" fill="#065F46" font-family="Fredoka One">Centripetal Force!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 – Congratulations -->
+  <div class="slide" data-index="9">
+    <div class="card" style="border-color:#2D9B4F">
+      <div class="congrats-wrap">
+        <div class="star-row">⭐ ⭐ ⭐</div>
+        <h2>Excellent Work!</h2>
+        <p>You've completed the <strong>Laws of Motion</strong> lesson!<br>
+        You now understand Newton's 3 laws, momentum,<br>friction, gravity, and circular motion.</p>
+        <div style="display:flex;justify-content:center;gap:14px;margin:24px 0;flex-wrap:wrap">
+          <div style="background:#ECFDF5;border:2px solid #10B981;border-radius:14px;padding:12px 16px;font-weight:800;color:#065F46;font-size:.9rem">1️⃣ Inertia</div>
+          <div style="background:#F7FEE7;border:2px solid #84CC16;border-radius:14px;padding:12px 16px;font-weight:800;color:#3F6212;font-size:.9rem">2️⃣ F = ma</div>
+          <div style="background:#ECFDF5;border:2px solid #2D9B4F;border-radius:14px;padding:12px 16px;font-weight:800;color:#14532D;font-size:.9rem">3️⃣ Action/Reaction</div>
+          <div style="background:#FFFBEB;border:2px solid #F59E0B;border-radius:14px;padding:12px 16px;font-weight:800;color:#78350F;font-size:.9rem">💥 Momentum</div>
+          <div style="background:#FFF7ED;border:2px solid #EA580C;border-radius:14px;padding:12px 16px;font-weight:800;color:#7C2D12;font-size:.9rem">🔶 Friction</div>
+        </div>
+        <button class="restart-btn" onclick="window.location.href='../quiz/laws_of_motion_quiz.html'">Take the Quiz →</button>
+                <br><br><br><br>
+        <button class="restart-btn" onclick="openInMain('../home/ELPFeedbackForm.html')">Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <button class="nav-btn prev" id="prevBtn" onclick="navigate(-1)" disabled>← Previous</button>
+    <div class="dots" id="dotContainer"></div>
+    <button class="nav-btn next" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 10;
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pageBadge = document.getElementById('pageBadge');
+  const progressBar = document.getElementById('progressBar');
+  const dotContainer = document.getElementById('dotContainer');
+
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotContainer.appendChild(d);
+  }
+    function openInMain(url) {
+      window.parent.frames['mainframe'].location.href = url;
+  }
+
+  function goTo(index) {
+    slides[current].classList.remove('active');
+    dotContainer.children[current].classList.remove('active');
+    current = Math.max(0, Math.min(TOTAL - 1, index));
+    slides[current].classList.add('active');
+    dotContainer.children[current].classList.add('active');
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === TOTAL - 1;
+    pageBadge.textContent = (current + 1) + ' / ' + TOTAL;
+    progressBar.style.width = ((current + 1) / TOTAL * 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  function checkAns(btn, correct) {
+    const opts = btn.closest('.quiz-opts');
+    opts.querySelectorAll('button').forEach(b => b.disabled = true);
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    if (!correct) {
+      opts.querySelectorAll('button').forEach(b => {
+        if (b.textContent.includes('Velocity')) b.classList.add('correct');
+      });
+    }
+  }
+</script>
+</body>
+</html>

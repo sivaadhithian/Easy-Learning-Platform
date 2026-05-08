@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- saved from url=(0083)file:///Users/sivaadhithian/Documents/Codes/html%20prac/Casestudy/home/sidebar.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body{
+      background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/sidebar1/sidebar1.001.jpeg");
+      padding: 30px;
+      display: flex;
+      gap: 30px;
+      max-height: 100%;
+    }
+    button{
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      font-family: tahoma;
+      cursor: pointer;
+      margin: 10px 0;
+      position: relative;
+      transition: 0.6s;
+    }
+    button::after{
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: white;
+      transition: 0.3s;
+    }
+    button:hover{
+      color: #4c007c;
+    }
+    button:hover::after{
+      width: 100%;
+    }
+    button.active{
+      color: #ffcc70;
+    }
+    button.active::after{
+      width: 100%;
+      background: #ffcc70;
+    }
+    .logo{
+      width: 200px;
+      transition: 0.5s;
+      border-radius: 20px;
+    }
+    .logo:hover{
+      transform: scale(1.1);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      filter: brightness(1.1);
+    }
+  </style>
+  <script>
+    function returnlogin(){
+      window.top.location.href="/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/login/login.html";
+    }
+    function openInMain(url){
+      window.parent.frames['mainframe'].location.href=url;
+    }
+    function setActive(button){
+      let buttons=document.querySelectorAll("button");
+      buttons.forEach(btn=>btn.classList.remove("active"));
+      button.classList.add("active");
+    }
+  </script>
+</head>
+<body>
+  <center>
+    <img src="./logo2.png" class="logo" onclick="openInMain(&#39;welcome.html&#39;)">
+    <br><br>
+    <button onclick="setActive(this); openInMain(&#39;welcome.html&#39;)">Home</button>
+    <br>
+    <br>
+    <button onclick="setActive(this); openInMain(&#39;/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/home/topics.html&#39;)" class="active">Topics</button>
+    <br>
+    <br>
+
+    <button onclick="setActive(this); openInMain(&#39;check.html&#39;)">Quiz</button>
+    <br>
+    <br>
+
+    <button onclick="setActive(this)">Progress</button>
+    <br>
+    <br>
+
+    <button onclick="setActive(this)">Resourses</button>
+    <br>
+    <br>
+
+    <button onclick="setActive(this); openInMain(&#39;/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/home/profile.html&#39;)">Profile</button>
+    <br><br><br><br><br><br><br><br><br><br><br>
+    <button onclick="returnlogin()">Logout ⏻</button>
+  </center>
+
+</body></html>

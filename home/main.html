@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELP-Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            background-image: url("../images/main.avif");
+            background-size: cover;
+            background-position: center;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .sidebar {
+            position: relative;
+            left: -30px;
+            flex: 0 0 240px;
+            height: 105%;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-wrapper {
+            flex: 1 1 auto;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 4px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            cursor: pointer;
+            transition: background 0.18s, transform 0.14s, box-shadow 0.18s;
+            outline: none;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.32);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+            transform: scale(1.08);
+        }
+
+        .nav-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .nav-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: #fff;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        .nav-btn.spinning svg {
+            animation: spin 0.5s linear;
+        }
+
+        .main {
+            flex: 1 1 auto;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .contact {
+            position: fixed;
+            bottom: 0;
+            right: 20px;
+            width: 320px;
+            height: 140px;
+            border: none;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <iframe src="../home/sidebar.html" frameborder="0" class="sidebar"></iframe>
+
+    <div class="main-wrapper">
+        <!-- Navigation buttons -->
+        <div class="nav-bar">
+            <button class="nav-btn" id="backBtn" disabled title="Go back" onclick="navBack()">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="nav-btn" id="refreshBtn" title="Refresh" onclick="navRefresh()">
+                <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button class="nav-btn" id="fwdBtn" disabled title="Go forward" onclick="navForward()">
+                <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+        </div>
+
+        <!-- Main content frame -->
+        <iframe src="../home/welcome.html" frameborder="0" class="main" name="mainframe" id="mainframe"></iframe>
+    </div>
+
+    <script>
+        // ── History stack ──────────────────────────────────────────────
+        const INITIAL = "../home/welcome.html";
+        let history     = [INITIAL];
+        let cursor      = 0;
+        let _navigating = false;
+
+        const frame      = document.getElementById("mainframe");
+        const backBtn    = document.getElementById("backBtn");
+        const fwdBtn     = document.getElementById("fwdBtn");
+        const refreshBtn = document.getElementById("refreshBtn");
+
+        // ── Helpers ────────────────────────────────────────────────────
+        function updateButtons() {
+            backBtn.disabled = cursor <= 0;
+            fwdBtn.disabled  = cursor >= history.length - 1;
+        }
+
+        function syncSidebarActive(url) {
+            try {
+                const sidebarWin = document.querySelector(".sidebar").contentWindow;
+                if (sidebarWin && typeof sidebarWin.syncActive === "function") {
+                    sidebarWin.syncActive(url);
+                }
+            } catch(e) {}
+        }
+
+        function loadUrl(url) {
+            _navigating = true;
+            frame.src = url;
+        }
+
+        // ── Back / Forward / Refresh ───────────────────────────────────
+        function navBack() {
+            if (cursor > 0) {
+                cursor--;
+                loadUrl(history[cursor]);
+                updateButtons();
+            }
+        }
+
+        function navForward() {
+            if (cursor < history.length - 1) {
+                cursor++;
+                loadUrl(history[cursor]);
+                updateButtons();
+            }
+        }
+
+        function navRefresh() {
+            // Spin icon for visual feedback
+            refreshBtn.classList.add("spinning");
+            refreshBtn.addEventListener("animationend", function handler() {
+                refreshBtn.classList.remove("spinning");
+                refreshBtn.removeEventListener("animationend", handler);
+            });
+
+            // Reload without pushing a new history entry
+            _navigating = true;
+            try {
+                frame.contentWindow.location.reload();
+            } catch(e) {
+                // cross-origin fallback
+                frame.src = history[cursor];
+            }
+        }
+
+        // ── Intercept sidebar / in-frame link clicks ───────────────────
+        function interceptLinks(iframeEl) {
+            try {
+                const doc = iframeEl.contentDocument;
+                if (!doc) return;
+                doc.addEventListener("click", function (e) {
+                    const a = e.target.closest("a");
+                    if (!a) return;
+                    const target = a.getAttribute("target");
+                    if (target === "mainframe") {
+                        _navigating = false;
+                    }
+                }, true);
+            } catch (err) {}
+        }
+
+        // ── Record every new load into history ─────────────────────────
+        frame.addEventListener("load", function () {
+            let url;
+            try {
+                url = frame.contentWindow.location.href;
+            } catch (e) {
+                url = frame.src;
+            }
+
+            if (_navigating) {
+                _navigating = false;
+            } else {
+                if (url !== history[cursor]) {
+                    history = history.slice(0, cursor + 1);
+                    history.push(url);
+                    cursor = history.length - 1;
+                }
+            }
+
+            updateButtons();
+            syncSidebarActive(url);
+            interceptLinks(frame);
+        });
+
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.addEventListener("load", function () {
+            interceptLinks(sidebar);
+        });
+
+        sidebar.addEventListener("load", function () {
+            try {
+                sidebar.contentDocument.addEventListener("click", function (e) {
+                    const a = e.target.closest("a[target='mainframe']");
+                    if (a) _navigating = false;
+                }, true);
+            } catch (e) {}
+        });
+
+        // Initial state
+        updateButtons();
+    </script>
+</body>
+</html>

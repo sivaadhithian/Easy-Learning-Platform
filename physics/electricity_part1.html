@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electricity Part 1 – Science Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange:   #FF6B35;
+    --yellow:   #FFD23F;
+    --red:      #EF233C;
+    --blue:     #3A86FF;
+    --teal:     #06D6A0;
+    --purple:   #9B5DE5;
+    --pink:     #F72585;
+    --green:    #22C55E;
+    --dark:     #1A1A2E;
+    --card-bg:  #FFFFFF;
+    --shadow:   0 8px 32px rgba(0,0,0,.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #F0F8FF;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: linear-gradient(135deg, #FFD23F 0%, #FF6B35 50%, #EF233C 100%);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(255,107,53,.35);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.15);
+  }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-badge {
+    background: rgba(255,255,255,.25);
+    border: 2px solid rgba(255,255,255,.6);
+    color: #fff;
+    font-weight: 800;
+    font-size: .95rem;
+    border-radius: 50px;
+    padding: 5px 16px;
+    backdrop-filter: blur(4px);
+  }
+  .progress-bar-outer {
+    width: 140px;
+    height: 10px;
+    background: rgba(255,255,255,.3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: #fff;
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  .stage {
+    max-width: 900px;
+    margin: 40px auto 30px;
+    padding: 0 20px;
+  }
+
+  .slide {
+    display: none;
+    animation: slideIn .45s cubic-bezier(.22,1,.36,1);
+  }
+  .slide.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity:0; transform: translateY(28px) scale(.97); }
+    to   { opacity:1; transform: translateY(0)  scale(1); }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 3px solid transparent;
+  }
+
+  .card-header {
+    padding: 28px 36px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .topic-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 2rem;
+  }
+  .card-header h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    border-top: 2px solid #F0EDE8;
+  }
+  @media (max-width: 700px) {
+    .card-body { grid-template-columns: 1fr; }
+    .slide-art  { border-left:none!important; border-top:2px solid #F0EDE8; }
+  }
+
+  .slide-text {
+    padding: 30px 36px;
+  }
+  .slide-text p {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #333;
+    margin-bottom: 14px;
+  }
+
+  .fact-box {
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin: 18px 0;
+    font-weight: 700;
+    font-size: .97rem;
+    border-left: 5px solid;
+    line-height: 1.55;
+  }
+
+  .key-list {
+    list-style: none;
+    margin: 14px 0;
+  }
+  .key-list li {
+    padding: 9px 14px 9px 42px;
+    position: relative;
+    font-size: 1rem;
+    color: #333;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: #FAF8F5;
+  }
+  .key-list li::before {
+    content: attr(data-icon);
+    position: absolute;
+    left: 12px;
+    top: 9px;
+    font-size: 1.1rem;
+  }
+
+  .slide-art {
+    border-left: 2px solid #F0EDE8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 24px;
+    background: #FAFAFA;
+  }
+  .slide-art svg {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    filter: drop-shadow(0 6px 18px rgba(0,0,0,.1));
+  }
+
+  .formula-box {
+    background: #FFF3EC;
+    border: 2px solid #FF6B35;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #C24B00;
+    text-align: center;
+    letter-spacing: .5px;
+  }
+
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    padding: 0 4px;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  }
+  .nav-btn:hover  { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(0,0,0,.2); }
+  .nav-btn:active { transform: translateY(0); }
+  .nav-btn.prev { background:#fff; color:var(--dark); }
+  .nav-btn.next { background: linear-gradient(135deg,var(--orange),var(--red)); color:#fff; }
+  .nav-btn.next-file { background: linear-gradient(135deg,var(--purple),var(--blue)); color:#fff; }
+  .nav-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+
+  .dots {
+    display: flex;
+    gap: 7px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #D9D2C8;
+    cursor: pointer;
+    transition: background .25s, transform .25s;
+  }
+  .dot.active { background: var(--orange); transform: scale(1.4); }
+
+  /* COLOR THEMES */
+  .theme-blue .card        { border-color: #B8D4FF; }
+  .theme-blue .card-header { background: linear-gradient(135deg,#EEF4FF,#D4E5FF); }
+  .theme-blue .card-header h2{ color: var(--blue); }
+  .theme-blue .topic-icon  { background: linear-gradient(135deg,var(--blue),#74B3CE); }
+  .theme-blue .fact-box    { background:#EEF4FF; border-color:var(--blue); color:#1A4D9A; }
+
+  .theme-purple .card        { border-color: #D8BEF5; }
+  .theme-purple .card-header { background: linear-gradient(135deg,#F5EDFF,#E8D5FF); }
+  .theme-purple .card-header h2{ color: var(--purple); }
+  .theme-purple .topic-icon  { background: linear-gradient(135deg,var(--purple),#C77DFF); }
+  .theme-purple .fact-box    { background:#F5EDFF; border-color:var(--purple); color:#6B21A8; }
+
+  .theme-teal .card          { border-color: #A8EED9; }
+  .theme-teal .card-header   { background: linear-gradient(135deg,#EDFDF6,#C5F5E5); }
+  .theme-teal .card-header h2{ color: #048A6C; }
+  .theme-teal .topic-icon    { background: linear-gradient(135deg,var(--teal),#22C55E); }
+  .theme-teal .fact-box      { background:#EDFDF6; border-color:var(--teal); color:#027A56; }
+
+  .theme-orange .card        { border-color: #FFD0B0; }
+  .theme-orange .card-header { background: linear-gradient(135deg,#FFF3EC,#FFE4CE); }
+  .theme-orange .card-header h2 { color: var(--orange); }
+  .theme-orange .topic-icon  { background: linear-gradient(135deg,var(--orange),#FF9F43); }
+  .theme-orange .fact-box    { background:#FFF3EC; border-color:var(--orange); color:#C24B00; }
+
+  .theme-red .card           { border-color: #FFB8C1; }
+  .theme-red .card-header    { background: linear-gradient(135deg,#FFF0F2,#FFD6DB); }
+  .theme-red .card-header h2 { color: var(--red); }
+  .theme-red .topic-icon     { background: linear-gradient(135deg,var(--red),var(--pink)); }
+  .theme-red .fact-box       { background:#FFF0F2; border-color:var(--red); color:#9B0726; }
+
+  .theme-green .card          { border-color: #A8F0C0; }
+  .theme-green .card-header   { background: linear-gradient(135deg,#EDFDF3,#C5F5D8); }
+  .theme-green .card-header h2{ color: #15803D; }
+  .theme-green .topic-icon    { background: linear-gradient(135deg,#22C55E,#16A34A); }
+  .theme-green .fact-box      { background:#EDFDF3; border-color:#22C55E; color:#14532D; }
+
+  .theme-yellow .card        { border-color: #FFE89A; }
+  .theme-yellow .card-header { background: linear-gradient(135deg,#FFFBEB,#FFF3A3); }
+  .theme-yellow .card-header h2{ color: #B45309; }
+  .theme-yellow .topic-icon  { background: linear-gradient(135deg,var(--yellow),#FFA41B); }
+  .theme-yellow .fact-box    { background:#FFFBEB; border-color:var(--yellow); color:#92400E; }
+
+  /* CONGRATS */
+  .congrats-wrap {
+    text-align: center;
+    padding: 60px 40px;
+  }
+  .congrats-wrap h2 {
+    font-family:'Fredoka One',cursive;
+    font-size:2.8rem;
+    background: linear-gradient(135deg,var(--orange),var(--red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+  .congrats-wrap p {
+    font-size:1.15rem;
+    color:#555;
+    margin-bottom:30px;
+  }
+  .star-row { font-size: 2.8rem; margin-bottom: 20px; }
+  .restart-btn {
+    background: linear-gradient(135deg,var(--orange),var(--red));
+    color:#fff;
+    border:none;
+    border-radius:50px;
+    padding:14px 36px;
+    font-family:'Nunito',sans-serif;
+    font-size:1.1rem;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 6px 20px rgba(255,107,53,.35);
+    transition: transform .15s;
+    margin: 0 8px;
+  }
+  .restart-btn:hover { transform: scale(1.04); }
+  .next-part-btn {
+    background: linear-gradient(135deg,var(--purple),var(--blue));
+    color:#fff;
+    border:none;
+    border-radius:50px;
+    padding:14px 36px;
+    font-family:'Nunito',sans-serif;
+    font-size:1.1rem;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 6px 20px rgba(155,93,229,.35);
+    transition: transform .15s;
+    margin: 0 8px;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .next-part-btn:hover { transform: scale(1.04); }
+
+  .eq-table {
+    width:100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: .93rem;
+  }
+  .eq-table th {
+    padding: 10px 14px;
+    text-align:center;
+    color:#fff;
+    font-weight:800;
+  }
+  .eq-table td {
+    padding: 9px 14px;
+    text-align:center;
+    border-bottom: 1px solid #EEE;
+    font-weight:600;
+  }
+  .eq-table tr:last-child td { border-bottom:none; }
+  .eq-table tr:nth-child(even) td { background:#FFF3EC; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Electricity</h1>
+  <div class="progress-wrap">
+    <div class="page-badge" id="pageBadge">1 / 10</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:10%"></div>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- SLIDE 1 – What is Electricity -->
+  <div class="slide active theme-orange" data-index="0">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">⚡</div>
+        <h2>What is Electricity?</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Electricity</strong> is the flow of electric charge — usually electrons — through a conductor. It is one of the most fundamental forces in nature and powers almost all modern technology.</p>
+          <p>Electricity exists in two forms: <em>static electricity</em> (charges at rest) and <em>current electricity</em> (charges in motion).</p>
+          <div class="fact-box">
+            <strong>Fun Fact:</strong> Lightning is a giant discharge of static electricity — a single bolt can carry up to 1 billion volts!
+          </div>
+          <ul class="key-list">
+            <li data-icon="🔋">Electricity powers lights, computers, phones, motors and more.</li>
+            <li data-icon="⚛️">The basic carrier of electricity is the <strong>electron</strong> — a negatively charged particle.</li>
+            <li data-icon="🌩️">The study of electricity and magnetism together is called <strong>electromagnetism</strong>.</li>
+            <li data-icon="🏭">Electricity can be generated from coal, solar, wind, nuclear and hydro sources.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFF3EC"/>
+            <!-- Lightning bolt -->
+            <polygon points="130,30 90,140 120,140 90,270 160,130 125,130 160,30" fill="#FFD23F" stroke="#FF6B35" stroke-width="3"/>
+            <!-- Glow rays -->
+            <line x1="170" y1="60" x2="195" y2="40" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="180" y1="90" x2="210" y2="85" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="175" y1="120" x2="205" y2="125" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="75" y1="60" x2="50" y2="40" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="65" y1="95" x2="35" y2="90" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Label -->
+            <text x="120" y="295" text-anchor="middle" font-size="13" fill="#C24B00" font-family="Fredoka One">Flow of Charge!</text>
+            <!-- electrons floating -->
+            <circle cx="50" cy="180" r="8" fill="#3A86FF" opacity=".8"/>
+            <text x="50" y="184" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="190" cy="200" r="8" fill="#3A86FF" opacity=".8"/>
+            <text x="190" y="204" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="40" cy="230" r="8" fill="#3A86FF" opacity=".8"/>
+            <text x="40" y="234" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="200" cy="155" r="8" fill="#3A86FF" opacity=".8"/>
+            <text x="200" y="159" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 – Electric Charge -->
+  <div class="slide theme-blue" data-index="1">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔵</div>
+        <h2>Electric Charge</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Electric charge</strong> is a fundamental property of matter. There are two types: <em>positive (+)</em> and <em>negative (−)</em>.</p>
+          <p>Like charges <strong>repel</strong> each other; unlike charges <strong>attract</strong> each other. This is the basic law of electrostatics.</p>
+          <div class="fact-box">
+            <strong>Unit:</strong> Electric charge is measured in <strong>Coulombs (C)</strong>.<br>
+            Charge of one electron = −1.6 × 10⁻¹⁹ C
+          </div>
+          <ul class="key-list">
+            <li data-icon="⊕">Protons carry <strong>positive</strong> charge; electrons carry <strong>negative</strong> charge.</li>
+            <li data-icon="⊖">A neutral atom has equal numbers of protons and electrons.</li>
+            <li data-icon="🔒">Charge is always <strong>conserved</strong> — it can neither be created nor destroyed.</li>
+            <li data-icon="📦">Charge is also <strong>quantised</strong> — exists in whole multiples of the electron's charge.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#EEF4FF"/>
+            <!-- + charge -->
+            <circle cx="70" cy="100" r="38" fill="#FF6B35" stroke="#C24B00" stroke-width="3"/>
+            <text x="70" y="108" text-anchor="middle" font-size="32" fill="#fff" font-family="Fredoka One">+</text>
+            <!-- - charge -->
+            <circle cx="170" cy="100" r="38" fill="#3A86FF" stroke="#1A4D9A" stroke-width="3"/>
+            <text x="170" y="108" text-anchor="middle" font-size="32" fill="#fff" font-family="Fredoka One">−</text>
+            <!-- attraction arrow -->
+            <path d="M108 100 L132 100" stroke="#22C55E" stroke-width="3" marker-end="url(#attArr)"/>
+            <defs><marker id="attArr" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22C55E"/></marker></defs>
+            <text x="120" y="92" text-anchor="middle" font-size="9" fill="#15803D" font-family="Nunito" font-weight="800">ATTRACT</text>
+            <!-- two + repel -->
+            <circle cx="60" cy="210" r="28" fill="#FF6B35" stroke="#C24B00" stroke-width="2"/>
+            <text x="60" y="218" text-anchor="middle" font-size="24" fill="#fff" font-family="Fredoka One">+</text>
+            <circle cx="175" cy="210" r="28" fill="#FF6B35" stroke="#C24B00" stroke-width="2"/>
+            <text x="175" y="218" text-anchor="middle" font-size="24" fill="#fff" font-family="Fredoka One">+</text>
+            <path d="M90 210 L105 210" stroke="#EF233C" stroke-width="2.5" marker-end="url(#repArr1)"/>
+            <path d="M144 210 L130 210" stroke="#EF233C" stroke-width="2.5" marker-end="url(#repArr2)"/>
+            <defs>
+              <marker id="repArr1" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#EF233C"/></marker>
+              <marker id="repArr2" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto-start-reverse"><path d="M0,0 L0,6 L8,3 z" fill="#EF233C"/></marker>
+            </defs>
+            <text x="120" y="253" text-anchor="middle" font-size="9" fill="#9B0726" font-family="Nunito" font-weight="800">REPEL</text>
+            <text x="120" y="280" text-anchor="middle" font-size="11" fill="#1A4D9A" font-family="Fredoka One">Like → Repel | Unlike → Attract</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 – Static Electricity -->
+  <div class="slide theme-yellow" data-index="2">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🎈</div>
+        <h2>Static Electricity</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Static electricity</strong> is the accumulation of electric charge on the surface of an object. The charges stay in one place — they are "static" (not moving).</p>
+          <p>It is caused by the transfer of electrons between objects through friction, contact, or induction.</p>
+          <div class="fact-box">
+            <strong>Examples in Daily Life:</strong> Hair sticking to a comb, getting a shock touching a doorknob, clothes clinging from a dryer.
+          </div>
+          <ul class="key-list">
+            <li data-icon="🧲">Rubbing a balloon on hair transfers electrons, making the balloon negatively charged.</li>
+            <li data-icon="⚡">Static discharge happens when accumulated charge suddenly flows — e.g. a spark!</li>
+            <li data-icon="🌩️">Lightning is a massive electrostatic discharge between clouds and the ground.</li>
+            <li data-icon="🏭">Electrostatic precipitators use static electricity to remove dust from factory smoke.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFFBEB"/>
+            <!-- Head / hair -->
+            <ellipse cx="120" cy="210" rx="45" ry="55" fill="#F4A460"/>
+            <rect x="75" y="155" width="90" height="55" rx="8" fill="#F4A460"/>
+            <!-- hair strands standing up (charged) -->
+            <line x1="90" y1="155" x2="75" y2="95" stroke="#8B4513" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="105" y1="152" x2="95" y2="88" stroke="#8B4513" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="120" y1="150" x2="120" y2="82" stroke="#8B4513" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="135" y1="152" x2="145" y2="88" stroke="#8B4513" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="150" y1="155" x2="165" y2="95" stroke="#8B4513" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- balloon -->
+            <ellipse cx="38" cy="150" rx="28" ry="35" fill="#EF233C" opacity=".9"/>
+            <line x1="38" y1="185" x2="38" y2="220" stroke="#888" stroke-width="1.5"/>
+            <text x="38" y="155" text-anchor="middle" font-size="10" fill="#fff" font-family="Nunito" font-weight="800">−−−</text>
+            <!-- charge labels on hair tips -->
+            <text x="75" y="91" font-size="12" fill="#FF6B35" font-family="Nunito" font-weight="900">−</text>
+            <text x="93" y="84" font-size="12" fill="#FF6B35" font-family="Nunito" font-weight="900">−</text>
+            <text x="116" y="78" font-size="12" fill="#FF6B35" font-family="Nunito" font-weight="900">−</text>
+            <text x="140" y="84" font-size="12" fill="#FF6B35" font-family="Nunito" font-weight="900">−</text>
+            <text x="160" y="91" font-size="12" fill="#FF6B35" font-family="Nunito" font-weight="900">−</text>
+            <text x="120" y="285" text-anchor="middle" font-size="11" fill="#92400E" font-family="Fredoka One">Rubbing transfers electrons!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 – Electric Current -->
+  <div class="slide theme-teal" data-index="3">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🌊</div>
+        <h2>Electric Current</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Electric current</strong> is the rate of flow of electric charge through a conductor. Think of it like water flowing through a pipe — the more charge flows per second, the higher the current.</p>
+          <div class="fact-box">
+            <strong>Formula:</strong> I = Q / t<br>
+            where I = Current (A), Q = Charge (C), t = Time (s)
+          </div>
+          <ul class="key-list">
+            <li data-icon="🔌">Unit of current: <strong>Ampere (A)</strong> — named after André-Marie Ampère.</li>
+            <li data-icon="➡️"><strong>Conventional current</strong> flows from positive to negative terminal (opposite to electron flow).</li>
+            <li data-icon="🔁"><strong>DC (Direct Current)</strong> — flows in one direction (batteries). <strong>AC (Alternating Current)</strong> — reverses direction repeatedly (household supply).</li>
+            <li data-icon="🧪">Current is measured using an <strong>ammeter</strong> connected in series.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#EDFDF6"/>
+            <!-- wire -->
+            <rect x="20" y="135" width="200" height="20" rx="10" fill="#B0C4DE"/>
+            <!-- electrons moving left -->
+            <circle cx="50" cy="145" r="12" fill="#3A86FF"/>
+            <text x="50" y="149" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="100" cy="145" r="12" fill="#3A86FF"/>
+            <text x="100" y="149" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="150" cy="145" r="12" fill="#3A86FF"/>
+            <text x="150" y="149" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="200" cy="145" r="12" fill="#3A86FF"/>
+            <text x="200" y="149" text-anchor="middle" font-size="9" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <!-- electron direction arrow -->
+            <path d="M205 170 L20 170" stroke="#3A86FF" stroke-width="2.5" marker-end="url(#eArr)"/>
+            <defs><marker id="eArr" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#3A86FF"/></marker></defs>
+            <text x="112" y="185" text-anchor="middle" font-size="9" fill="#3A86FF" font-family="Nunito" font-weight="800">Electron flow (−→+)</text>
+            <!-- conventional current arrow -->
+            <path d="M20 115 L205 115" stroke="#06D6A0" stroke-width="2.5" marker-end="url(#cArr)"/>
+            <defs><marker id="cArr" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#06D6A0"/></marker></defs>
+            <text x="112" y="108" text-anchor="middle" font-size="9" fill="#027A56" font-family="Nunito" font-weight="800">Conventional Current (+→−)</text>
+            <!-- formula box -->
+            <rect x="30" y="215" width="180" height="50" rx="12" fill="#C5F5E5" stroke="#06D6A0" stroke-width="2"/>
+            <text x="120" y="235" text-anchor="middle" font-size="13" fill="#027A56" font-family="Fredoka One">I = Q / t</text>
+            <text x="120" y="255" text-anchor="middle" font-size="10" fill="#027A56" font-family="Nunito" font-weight="700">Current = Charge ÷ Time</text>
+            <text x="120" y="290" text-anchor="middle" font-size="10" fill="#048A6C" font-family="Nunito" font-weight="700">Unit: Ampere (A)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 – Electric Potential & Voltage -->
+  <div class="slide theme-red" data-index="4">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔋</div>
+        <h2>Voltage (Potential Difference)</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Voltage</strong> (or potential difference) is the "push" that drives electric current through a circuit. It is the energy given to each unit of charge by a source like a battery.</p>
+          <p>A higher voltage means a stronger push — more energy per coulomb of charge!</p>
+          <div class="fact-box">
+            <strong>Formula:</strong> V = W / Q<br>
+            where V = Voltage (V), W = Work done (J), Q = Charge (C)
+          </div>
+          <ul class="key-list">
+            <li data-icon="🔋">Unit of voltage: <strong>Volt (V)</strong> — named after Alessandro Volta.</li>
+            <li data-icon="🏔️">Think of voltage like height — water flows from high to low, current flows from high to low potential.</li>
+            <li data-icon="📏">Voltage is measured using a <strong>voltmeter</strong> connected in parallel.</li>
+            <li data-icon="🔌">A typical AA battery provides 1.5 V; household mains supply is 220–240 V in India.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFF0F2"/>
+            <!-- battery body -->
+            <rect x="80" y="60" width="80" height="140" rx="14" fill="#444"/>
+            <rect x="80" y="60" width="80" height="70" rx="8" fill="#EF233C"/>
+            <rect x="80" y="130" width="80" height="70" rx="8" fill="#3A86FF"/>
+            <!-- + terminal -->
+            <rect x="100" y="45" width="40" height="18" rx="5" fill="#888"/>
+            <text x="120" y="57" text-anchor="middle" font-size="14" fill="#fff" font-family="Fredoka One">+</text>
+            <!-- - terminal -->
+            <rect x="100" y="197" width="40" height="18" rx="5" fill="#888"/>
+            <text x="120" y="209" text-anchor="middle" font-size="14" fill="#fff" font-family="Fredoka One">−</text>
+            <!-- voltage label -->
+            <text x="120" y="105" text-anchor="middle" font-size="11" fill="#fff" font-family="Nunito" font-weight="800">HIGH</text>
+            <text x="120" y="120" text-anchor="middle" font-size="9" fill="#FFD23F" font-family="Nunito" font-weight="700">POTENTIAL</text>
+            <text x="120" y="165" text-anchor="middle" font-size="11" fill="#fff" font-family="Nunito" font-weight="800">LOW</text>
+            <text x="120" y="180" text-anchor="middle" font-size="9" fill="#C8E6FF" font-family="Nunito" font-weight="700">POTENTIAL</text>
+            <!-- arrows -->
+            <path d="M165 95 L195 95" stroke="#FFD23F" stroke-width="2.5" marker-end="url(#vArr)"/>
+            <defs><marker id="vArr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#FFD23F"/></marker></defs>
+            <text x="200" y="91" font-size="8" fill="#B45309" font-family="Nunito" font-weight="800">+ve</text>
+            <!-- formula -->
+            <rect x="25" y="235" width="190" height="44" rx="12" fill="#FFD6DB" stroke="#EF233C" stroke-width="2"/>
+            <text x="120" y="254" text-anchor="middle" font-size="14" fill="#9B0726" font-family="Fredoka One">V = W / Q</text>
+            <text x="120" y="272" text-anchor="middle" font-size="9" fill="#9B0726" font-family="Nunito" font-weight="700">Voltage = Energy ÷ Charge  |  Unit: Volt (V)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 – Resistance -->
+  <div class="slide theme-purple" data-index="5">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🌀</div>
+        <h2>Resistance</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Resistance</strong> is the opposition offered by a conductor to the flow of electric current. It is caused by collisions between electrons and atoms inside the material.</p>
+          <p>More resistance means less current flows for the same voltage — like a narrow pipe restricting water flow!</p>
+          <div class="fact-box">
+            <strong>Formula (Ohm's Law):</strong> R = V / I<br>
+            where R = Resistance (Ω), V = Voltage (V), I = Current (A)
+          </div>
+          <ul class="key-list">
+            <li data-icon="Ω">Unit of resistance: <strong>Ohm (Ω)</strong> — named after Georg Simon Ohm.</li>
+            <li data-icon="📏">Resistance depends on material, length, cross-section area and temperature.</li>
+            <li data-icon="🔥">Longer wire → more resistance. Thicker wire → less resistance.</li>
+            <li data-icon="🌡️">For most metals, resistance <strong>increases</strong> with temperature.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F5EDFF"/>
+            <!-- zigzag resistor symbol -->
+            <line x1="20" y1="130" x2="50" y2="130" stroke="#9B5DE5" stroke-width="3"/>
+            <polyline points="50,130 60,105 72,155 84,105 96,155 108,105 120,155 132,105 144,155 156,105 168,130" stroke="#9B5DE5" stroke-width="3" fill="none" stroke-linejoin="round"/>
+            <line x1="168" y1="130" x2="220" y2="130" stroke="#9B5DE5" stroke-width="3"/>
+            <!-- arrow through -->
+            <path d="M20 155 L220 155" stroke="#EF233C" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#resArr)"/>
+            <defs><marker id="resArr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#EF233C"/></marker></defs>
+            <text x="120" y="170" text-anchor="middle" font-size="9" fill="#9B0726" font-family="Nunito" font-weight="800">Current slowed by collisions</text>
+            <!-- electrons colliding -->
+            <circle cx="80" cy="95" r="7" fill="#3A86FF"/>
+            <text x="80" y="99" text-anchor="middle" font-size="7" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="65" cy="85" r="5" fill="#888"/>
+            <text x="65" y="89" text-anchor="middle" font-size="6" fill="#fff" font-family="Nunito">⊕</text>
+            <text x="72" y="78" font-size="10" fill="#FF6B35" font-family="Nunito" font-weight="900">💥</text>
+            <!-- formula -->
+            <rect x="30" y="198" width="180" height="72" rx="14" fill="#E8D5FF" stroke="#9B5DE5" stroke-width="2"/>
+            <text x="120" y="222" text-anchor="middle" font-size="15" fill="#6B21A8" font-family="Fredoka One">R = V / I</text>
+            <text x="120" y="242" text-anchor="middle" font-size="10" fill="#6B21A8" font-family="Nunito" font-weight="700">Resistance = Voltage ÷ Current</text>
+            <text x="120" y="260" text-anchor="middle" font-size="10" fill="#6B21A8" font-family="Nunito" font-weight="700">Unit: Ohm (Ω)</text>
+            <text x="120" y="288" text-anchor="middle" font-size="11" fill="#6B21A8" font-family="Fredoka One">Opposition to current flow</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 – Ohm's Law -->
+  <div class="slide theme-green" data-index="6">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">📐</div>
+        <h2>Ohm's Law</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Ohm's Law</strong> states that the current through a conductor is directly proportional to the voltage across it, provided temperature and other physical conditions remain constant.</p>
+          <div class="fact-box">
+            <strong>V = I × R</strong><br>
+            Voltage = Current × Resistance
+          </div>
+          <ul class="key-list">
+            <li data-icon="📈">Double the voltage → double the current (if R is constant).</li>
+            <li data-icon="📉">Double the resistance → half the current (if V is constant).</li>
+            <li data-icon="📊">A graph of V vs I for an ohmic conductor is a straight line through the origin.</li>
+            <li data-icon="⚠️">Non-ohmic conductors (like diodes, filament bulbs) do NOT obey Ohm's law.</li>
+          </ul>
+          <table class="eq-table">
+            <thead><tr><th style="background:#22C55E;" colspan="3">Ohm's Law Triangle</th></tr>
+            <tr><th style="background:#16A34A;">Find V</th><th style="background:#16A34A;">Find I</th><th style="background:#16A34A;">Find R</th></tr></thead>
+            <tbody>
+              <tr><td>V = I × R</td><td>I = V / R</td><td>R = V / I</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#EDFDF3"/>
+            <!-- V-I graph -->
+            <line x1="30" y1="220" x2="30" y2="50" stroke="#333" stroke-width="2.5"/>
+            <line x1="30" y1="220" x2="210" y2="220" stroke="#333" stroke-width="2.5"/>
+            <!-- axis labels -->
+            <text x="120" y="248" text-anchor="middle" font-size="11" fill="#333" font-family="Nunito" font-weight="700">Current I (A)</text>
+            <text x="14" y="135" text-anchor="middle" font-size="11" fill="#333" font-family="Nunito" font-weight="700" transform="rotate(-90,14,135)">Voltage V (V)</text>
+            <!-- straight line (ohmic) -->
+            <line x1="30" y1="220" x2="190" y2="70" stroke="#22C55E" stroke-width="3"/>
+            <text x="195" y="67" font-size="10" fill="#15803D" font-family="Nunito" font-weight="800">Ohmic</text>
+            <!-- curved line (non-ohmic) -->
+            <path d="M30 220 Q80 200 110 175 Q155 140 190 95" stroke="#EF233C" stroke-width="2.5" fill="none" stroke-dasharray="6,3"/>
+            <text x="195" y="92" font-size="10" fill="#9B0726" font-family="Nunito" font-weight="800">Non-ohmic</text>
+            <!-- slope label -->
+            <text x="80" y="155" font-size="10" fill="#15803D" font-family="Nunito" font-weight="800">slope = R</text>
+            <!-- formula -->
+            <rect x="45" y="258" width="155" height="30" rx="10" fill="#C5F5D8" stroke="#22C55E" stroke-width="2"/>
+            <text x="120" y="278" text-anchor="middle" font-size="14" fill="#14532D" font-family="Fredoka One">V = I × R</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 – Conductors & Insulators -->
+  <div class="slide theme-orange" data-index="7">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔌</div>
+        <h2>Conductors & Insulators</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>Materials are classified by how easily they allow electric current to flow through them.</p>
+          <p><strong>Conductors</strong> allow electricity to flow freely. <strong>Insulators</strong> resist the flow. <strong>Semiconductors</strong> fall in between and are used in electronics!</p>
+          <div class="fact-box">
+            <strong>Conductors:</strong> Copper, silver, gold, aluminium<br>
+            <strong>Insulators:</strong> Rubber, glass, plastic, wood, dry air<br>
+            <strong>Semiconductors:</strong> Silicon, germanium
+          </div>
+          <ul class="key-list">
+            <li data-icon="🥇">Silver is the best conductor, but copper is most commonly used (cheaper).</li>
+            <li data-icon="🛡️">Electric wires are coated in plastic insulation for safety.</li>
+            <li data-icon="💻">Semiconductors are used to make transistors, diodes, and computer chips.</li>
+            <li data-icon="🌡️">Pure water is an insulator; salt water is a conductor (ions carry charge).</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFF3EC"/>
+            <!-- Conductor bar -->
+            <rect x="20" y="60" width="200" height="40" rx="10" fill="#FF6B35"/>
+            <text x="120" y="85" text-anchor="middle" font-size="13" fill="#fff" font-family="Fredoka One">CONDUCTOR (Cu)</text>
+            <!-- electrons flowing freely -->
+            <circle cx="50" cy="80" r="8" fill="#FFD23F"/>
+            <text x="50" y="84" text-anchor="middle" font-size="7" fill="#333" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="100" cy="80" r="8" fill="#FFD23F"/>
+            <text x="100" y="84" text-anchor="middle" font-size="7" fill="#333" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="150" cy="80" r="8" fill="#FFD23F"/>
+            <text x="150" y="84" text-anchor="middle" font-size="7" fill="#333" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="200" cy="80" r="8" fill="#FFD23F"/>
+            <text x="200" y="84" text-anchor="middle" font-size="7" fill="#333" font-family="Nunito" font-weight="800">e⁻</text>
+            <!-- Insulator bar -->
+            <rect x="20" y="145" width="200" height="40" rx="10" fill="#3A86FF"/>
+            <text x="120" y="170" text-anchor="middle" font-size="13" fill="#fff" font-family="Fredoka One">INSULATOR (Rubber)</text>
+            <!-- electrons locked in place -->
+            <circle cx="50" cy="165" r="8" fill="#EF233C" stroke="#9B0726" stroke-width="2"/>
+            <text x="50" y="169" text-anchor="middle" font-size="7" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <circle cx="100" cy="165" r="8" fill="#EF233C" stroke="#9B0726" stroke-width="2"/>
+            <text x="100" y="169" text-anchor="middle" font-size="7" fill="#fff" font-family="Nunito" font-weight="800">e⁻</text>
+            <!-- Semiconductor bar -->
+            <rect x="20" y="230" width="200" height="40" rx="10" fill="#9B5DE5"/>
+            <text x="120" y="255" text-anchor="middle" font-size="13" fill="#fff" font-family="Fredoka One">SEMICONDUCTOR (Si)</text>
+            <text x="120" y="290" text-anchor="middle" font-size="10" fill="#6B21A8" font-family="Nunito" font-weight="700">Used in transistors &amp; chips!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 – Resistivity -->
+  <div class="slide theme-blue" data-index="8">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">📏</div>
+        <h2>Resistivity</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Resistivity</strong> (ρ) is a property of the material itself — it tells us how strongly a material opposes electric current, regardless of its shape or size.</p>
+          <p>The resistance of a wire depends on its material (ρ), length (L), and cross-sectional area (A).</p>
+          <div class="fact-box">
+            <strong>Formula:</strong> R = ρL / A<br>
+            where ρ = resistivity (Ω·m), L = length (m), A = area (m²)
+          </div>
+          <ul class="key-list">
+            <li data-icon="📐">Longer wire → more resistance. Thicker wire → less resistance.</li>
+            <li data-icon="🥇">Copper has very low resistivity: 1.7 × 10⁻⁸ Ω·m — ideal for wiring.</li>
+            <li data-icon="🪨">Rubber has very high resistivity: ~10¹³ Ω·m — ideal for insulation.</li>
+            <li data-icon="🌡️">Resistivity increases with temperature for metals but decreases for semiconductors.</li>
+          </ul>
+          <table class="eq-table">
+            <thead><tr><th style="background:#3A86FF;" colspan="2">Resistivity of Common Materials</th></tr>
+            <tr><th style="background:#1A4D9A;">Material</th><th style="background:#1A4D9A;">ρ (Ω·m)</th></tr></thead>
+            <tbody>
+              <tr><td>Copper</td><td>1.7 × 10⁻⁸</td></tr>
+              <tr><td>Aluminium</td><td>2.8 × 10⁻⁸</td></tr>
+              <tr><td>Silicon</td><td>~640</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#EEF4FF"/>
+            <!-- Thin wire (high R) -->
+            <rect x="40" y="70" width="160" height="10" rx="5" fill="#9B5DE5"/>
+            <text x="120" y="62" text-anchor="middle" font-size="10" fill="#6B21A8" font-family="Nunito" font-weight="800">THIN wire → High R</text>
+            <!-- Thick wire (low R) -->
+            <rect x="40" y="130" width="160" height="30" rx="8" fill="#3A86FF"/>
+            <text x="120" y="121" text-anchor="middle" font-size="10" fill="#1A4D9A" font-family="Nunito" font-weight="800">THICK wire → Low R</text>
+            <text x="120" y="150" text-anchor="middle" font-size="8" fill="#fff" font-family="Nunito" font-weight="700">more area → easier flow</text>
+            <!-- Long wire -->
+            <rect x="20" y="200" width="200" height="14" rx="6" fill="#FF6B35"/>
+            <text x="120" y="192" text-anchor="middle" font-size="10" fill="#C24B00" font-family="Nunito" font-weight="800">LONG wire → High R</text>
+            <!-- formula -->
+            <rect x="30" y="235" width="180" height="50" rx="14" fill="#D4E5FF" stroke="#3A86FF" stroke-width="2"/>
+            <text x="120" y="257" text-anchor="middle" font-size="15" fill="#1A4D9A" font-family="Fredoka One">R = ρL / A</text>
+            <text x="120" y="277" text-anchor="middle" font-size="9" fill="#1A4D9A" font-family="Nunito" font-weight="700">ρ = resistivity of material</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 – Congratulations Part 1 -->
+  <div class="slide" data-index="9">
+    <div class="card" style="border-color:#FF6B35">
+      <div class="congrats-wrap">
+        <div class="star-row">⚡ ⚡ ⚡</div>
+        <h2>Part 1 Complete!</h2>
+        <p>You've mastered the foundations of <strong>Electricity</strong>!<br>
+        You now understand charge, current, voltage, resistance,<br>Ohm's Law, conductors, insulators and resistivity.</p>
+        <div style="display:flex;justify-content:center;gap:16px;margin:24px 0;flex-wrap:wrap">
+          <div style="background:#FFF3EC;border:2px solid #FF6B35;border-radius:14px;padding:12px 18px;font-weight:800;color:#C24B00;font-size:.9rem">⚡ Electric Charge</div>
+          <div style="background:#EDFDF6;border:2px solid #06D6A0;border-radius:14px;padding:12px 18px;font-weight:800;color:#027A56;font-size:.9rem">🌊 Current &amp; Voltage</div>
+          <div style="background:#F5EDFF;border:2px solid #9B5DE5;border-radius:14px;padding:12px 18px;font-weight:800;color:#6B21A8;font-size:.9rem">🌀 Resistance &amp; Ohm's Law</div>
+          <div style="background:#EEF4FF;border:2px solid #3A86FF;border-radius:14px;padding:12px 18px;font-weight:800;color:#1A4D9A;font-size:.9rem">📏 Resistivity</div>
+        </div>
+        <button class="restart-btn" onclick="openInMain('../quiz/ElectricityQuiz.html')">Take quiz</button>
+        <br><br><br><br>
+        <button class="restart-btn" onclick="openInMain('../home/ELPFeedbackForm.html')">Feedback</button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <button class="nav-btn prev" id="prevBtn" onclick="navigate(-1)" disabled>← Previous</button>
+    <div class="dots" id="dotContainer"></div>
+    <button class="nav-btn next" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 10;
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pageBadge = document.getElementById('pageBadge');
+  const progressBar = document.getElementById('progressBar');
+  const dotContainer = document.getElementById('dotContainer');
+
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotContainer.appendChild(d);
+  }
+
+  function openInMain(url) {
+      window.parent.frames['mainframe'].location.href = url;
+  }
+
+  function goTo(index) {
+    slides[current].classList.remove('active');
+    dotContainer.children[current].classList.remove('active');
+    current = Math.max(0, Math.min(TOTAL - 1, index));
+    slides[current].classList.add('active');
+    dotContainer.children[current].classList.add('active');
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === TOTAL - 1;
+    pageBadge.textContent = (current + 1) + ' / ' + TOTAL;
+    progressBar.style.width = ((current + 1) / TOTAL * 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body{
+      background-image: url("../images/sidebar1/sidebar1.001.jpeg");
+      padding: 30px;
+      display: flex;
+      gap: 30px;
+      max-height: 100%;
+    }
+    button{
+      background: none;
+      border: 0px;
+      color: white;
+      font-size: 18px;
+      font-family: tahoma;
+      cursor: pointer;
+      margin: 10px 0;
+      position: relative;
+      transition: 0.6s;
+      height: 40px;
+      width: 90%;
+      max-width: 200px;
+      border-radius: 10px;
+    }
+    button::after{
+      background-color:rgba(240, 248, 255, 0.152);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 100%;
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: white;
+      transition: 0.6s;
+    }
+    button:hover{
+      transform: scale(1.1);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      color: #323232;
+    }
+    button.active{
+      background-color:rgba(240, 248, 255, 0.104);
+      width: 90%;
+      max-width: 100%;
+      color: #000000;
+    }
+    button.active::after{
+      width: 100%;
+      background: #ffffff;
+    }
+    .logo{
+      width: 200px;
+      transition: 0.5s;
+      border-radius: 20px;
+    }
+    .logo:hover{
+      transform: scale(1.1);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      filter: brightness(1.1);
+    }
+    .logout{
+      color: rgb(255, 255, 255);
+      transition: 0.6s;
+    }
+    .logout:hover{
+      color: red;
+    }
+  </style>
+  <script>
+    function returnlogin(){
+      window.top.location.href="../login/login.html";
+    }
+
+    function openInMain(url){
+      window.parent.frames['mainframe'].location.href = url;
+    }
+
+    function setActive(button){
+      let buttons = document.querySelectorAll("button");
+      buttons.forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+    }
+
+    function clearActive(){
+      let buttons = document.querySelectorAll("button");
+      buttons.forEach(btn => btn.classList.remove("active"));
+    }
+
+    // Called by main.html after every back/forward/load navigation.
+    // Matches the loaded URL to the data-url on each button and highlights it.
+    function syncActive(url) {
+      const buttons = document.querySelectorAll("button[data-url]");
+      let matched = false;
+      buttons.forEach(btn => {
+        btn.classList.remove("active");
+        // Normalize: compare just the filename/path portion
+        const btnUrl = btn.getAttribute("data-url");
+        if (url && (url.endsWith(btnUrl) || url.includes(btnUrl))) {
+          btn.classList.add("active");
+          matched = true;
+        }
+      });
+      // If nothing matched (e.g. welcome.html logo click), clear all
+      if (!matched) clearActive();
+    }
+  </script>
+</head>
+<body>
+  <center>
+    <img src="../images/logo2.png" 
+     class="logo" 
+     onclick="clearActive(); openInMain('welcome.html')">
+    <br><br>
+    <button data-url="welcome.html"       onclick="setActive(this); openInMain('welcome.html')">Home</button>
+    <br>
+    <br>
+    <button data-url="topics.html"        onclick="setActive(this); openInMain('../home/topics.html')">Topics</button>
+    <br>
+    <br>
+    <button data-url="quiz.html"          onclick="setActive(this); openInMain('../home/quiz.html')">Quiz</button>
+    <br>
+    <br>
+    <button data-url="challenges.html"    onclick="setActive(this); openInMain('../home/challenges.html')">Challenges</button>
+    <br>
+    <br>
+    <button data-url="progress.html"      onclick="setActive(this); openInMain('../home/progress.html')">Progress</button>
+    <br>
+    <br>
+    <button data-url="All_Res.html"       onclick="setActive(this); openInMain('../Resource/All_Res.html')">Resourses</button>
+    <br>
+    <br>
+    <button data-url="profile.html"       onclick="setActive(this); openInMain('../home/profile.html')">Profile</button>
+    <br><br><br>
+    <button onclick="returnlogin()" class="logout">Logout ⏻</button>
+  </center>
+</body>
+</html>

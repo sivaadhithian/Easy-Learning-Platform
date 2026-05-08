@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- saved from url=(0082)file:///Users/sivaadhithian/Documents/Codes/html%20prac/Casestudy/home/topics.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            display: flex;
+            background-color:rgba(255, 238, 238, 0.712);
+            align-items: center;
+            flex-direction: column;
+        }
+        h1{
+            background-repeat: no-repeat;
+            background-size: cover;
+            height: 70px;
+            border-radius: 20px;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;   
+            font-family: tahoma;
+            transition: 0.8s;
+            width: 90%;
+            max-width: 100%;
+        }
+        h1:hover{
+            width: 95%;
+        }
+        h2{
+    background-color: rgb(239, 240, 240);
+    height: 70px;
+    border-radius: 20px;
+    color: rgb(0, 0, 0);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;   
+
+    font-family: tahoma;
+    transition: 0.4s;
+    width: 70%;
+    max-width: 100%;
+
+    cursor: pointer; /* ⭐ makes it feel clickable */
+}
+
+h2:hover{
+    width: 75%;
+    transform: scale(1.03); /* 🔍 slight zoom */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2); /* 🌟 shadow */
+    background-color: rgb(220, 220, 220); /* 💡 subtle change */
+}
+        .maths{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/maths.avif");
+
+        }
+        .biology{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/bio1.jpg");
+        }
+        .chemistry{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/chemistry.avif");
+        }
+        .physics{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/physics2.avif");
+        }
+        .maths1{
+            background-color: black;
+            color: aliceblue;
+        }
+        .bio1{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/biotopic.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+            color: aliceblue;
+            transition: 0.4s;
+
+        }
+        .bio1:hover{
+            color: rgb(209, 209, 209);
+        }
+        .chem1{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/chemtopic.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+            transition: 0.4s;
+
+        }
+        .chem1:hover{
+            color: aliceblue;
+        }
+        .phy1{
+            background-image: url("/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/phytopic.avif");
+            background-repeat: no-repeat;
+            background-size: cover;
+            color: aliceblue;
+            transition: 0.4s;
+
+        }
+        .phy1:hover{
+            color:black;
+        }
+
+    </style>
+     <script>
+        function openInMain(url) {
+        window.parent.frames['mainframe'].location.href = url;
+        }
+  </script>
+</head>
+<body>
+    <h1 class="maths">Maths</h1>
+    <h2 onclick="openInMain(&#39;/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/maths/diffrentitation/diffrentitaion_page1.html&#39;)" class="maths1">Differentiation</h2>
+    <h2 class="maths1">Integration</h2>
+    <h1 class="biology">Biology</h1>
+    <h2 class="bio1">Respiratory System</h2>
+    <h2 class="bio1">Digestive System</h2>
+    <h2 class="bio1">Excretory System</h2>
+    <h1 class="chemistry">Chemistry</h1>
+    <h2 class="chem1">What is an Atom</h2>
+    <h2 class="chem1">Chemical Bonding</h2>
+    <h2 class="chem1">Chemical Reaction</h2>
+    <h2 class="chem1">Thermodynamics</h2>
+    <h1 class="physics">Physics</h1>
+    <h2 class="phy1">Rainbow Formation</h2>
+    <h2 class="phy1">Laws of Motion</h2>
+    <h2 class="phy1">Kinematics</h2>
+    <h2 class="phy1">Heat Transfer</h2>
+
+</body></html>

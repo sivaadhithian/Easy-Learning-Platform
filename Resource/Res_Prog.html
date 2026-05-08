@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress</title>
+<link rel="stylesheet" href="Res_Styling.css">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #eef3ff, #f8fbff);
+    padding: 30px;
+}
+
+h1 {
+    color: #013164;
+    margin-bottom: 20px;
+}
+
+.container {
+    max-width: 600px;
+}
+
+.topic {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #013164;
+    color: white;
+    cursor: pointer;
+}
+
+button.done {
+    background: green;
+}
+
+/* Progress bar */
+.progress-bar {
+    height: 10px;
+    background: #ddd;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #013164;
+    transition: 0.3s;
+}
+</style>
+</head>
+
+<body>
+<button class="back-btn" onclick="goBack()">←</button><br>
+<h1>📊 Progress</h1><br>
+<p>Mark Your Progress</p>
+
+<div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="container">
+
+    <div class="topic">
+        Kinematics
+        <button onclick="toggle(this, 'kinematics')">Mark Done</button>
+    </div>
+
+    <div class="topic">
+        Laws of Motion
+        <button onclick="toggle(this, 'motion')">Mark Done</button>
+    </div>
+
+    <div class="topic">
+        Work, Energy & Power
+        <button onclick="toggle(this, 'energy')">Mark Done</button>
+    </div>
+
+    <div class="topic">
+        Heat & Thermodynamics
+        <button onclick="toggle(this, 'thermal')">Mark Done</button>
+    </div>
+
+    <div class="topic">
+        Electricity
+        <button onclick="toggle(this, 'electricity')">Mark Done</button>
+    </div>
+
+    <div class="topic">
+        Magnetism
+        <button onclick="toggle(this, 'magnetism')">Mark Done</button>
+    </div>
+
+    <div class="topic">
+        Optics
+        <button onclick="toggle(this, 'optics')">Mark Done</button>
+    </div>
+
+</div>
+
+<script>
+const topics = [
+    "kinematics","motion","energy","thermal",
+    "electricity","magnetism","optics"
+];
+
+function toggle(btn, key) {
+    let status = localStorage.getItem(key);
+
+    if (status === "done") {
+        localStorage.removeItem(key);
+        btn.classList.remove("done");
+        btn.textContent = "Mark Done";
+    } else {
+        localStorage.setItem(key, "done");
+        btn.classList.add("done");
+        btn.textContent = "Completed";
+    }
+
+    updateProgress();
+}
+
+function updateProgress() {
+    let count = 0;
+
+    topics.forEach(t => {
+        if (localStorage.getItem(t) === "done") count++;
+    });
+
+    let percent = (count / topics.length) * 100;
+    document.getElementById("progressFill").style.width = percent + "%";
+}
+
+window.onload = () => {
+    document.querySelectorAll(".topic button").forEach((btn, index) => {
+        if (localStorage.getItem(topics[index]) === "done") {
+            btn.classList.add("done");
+            btn.textContent = "Completed";
+        }
+    });
+
+    updateProgress();
+};
+</script>
+<script src="Res_JS.js"></script>
+
+</body>
+</html>

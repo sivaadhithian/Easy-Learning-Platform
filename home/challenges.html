@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz — ELP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #eef2ff;
+            --card:     #ffffff;
+            --border:   rgba(1,49,100,0.10);
+            --accent:   #013164;
+            --accent2:  #1a6bb5;
+            --green:    #059669;
+            --green-bg: #ecfdf5;
+            --red:      #dc2626;
+            --red-bg:   #fef2f2;
+            --yellow:   #d97706;
+            --yellow-bg:#fffbeb;
+            --text:     #0f172a;
+            --muted:    #64748b;
+            --font:     'Sora', sans-serif;
+            --mono:     'JetBrains Mono', monospace;
+            --shadow:   0 4px 20px rgba(1,49,100,0.09);
+            --shadow-lg:0 12px 36px rgba(1,49,100,0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 28px 24px 48px;
+        }
+
+        /* ─── Auth gate ─── */
+        #authGate {
+            position: fixed; inset: 0;
+            background: var(--bg);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 999; gap: 14px;
+        }
+        .spinner {
+            width: 38px; height: 38px;
+            border: 3px solid rgba(1,49,100,0.15);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #mainApp { display: none; }
+
+        /* ─── Page title ─── */
+        .page-head {
+            margin-bottom: 26px;
+        }
+        .page-head h1 {
+            font-size: 26px; font-weight: 800;
+            color: var(--accent); letter-spacing: -0.5px;
+        }
+        .page-head p {
+            font-size: 13px; color: var(--muted); margin-top: 4px;
+        }
+
+        /* ─── Summary bar ─── */
+        .summary-bar {
+            display: flex; gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+        .sum-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 20px;
+            box-shadow: var(--shadow);
+            display: flex; align-items: center; gap: 12px;
+            flex: 1; min-width: 130px;
+        }
+        .sum-icon { font-size: 24px; }
+        .sum-val  { font-size: 22px; font-weight: 800; color: var(--accent); font-family: var(--mono); line-height: 1; }
+        .sum-lbl  { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+        /* ─── Topics grid ─── */
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .topic-card {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            box-shadow: var(--shadow);
+            position: relative; overflow: hidden;
+        }
+        .topic-card::after {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; border-radius: 18px 18px 0 0;
+            background: var(--accent2); opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+        .topic-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .topic-card:hover::after { opacity: 1; }
+        .topic-card.done { border-color: rgba(5,150,105,0.3); }
+        .topic-card.done::after { opacity: 1; background: var(--green); }
+
+        .tc-top {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 12px;
+        }
+        .tc-icon {
+            width: 48px; height: 48px;
+            border-radius: 13px; background: var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .tc-badge {
+            font-size: 10px; font-weight: 700; font-family: var(--mono);
+            padding: 4px 10px; border-radius: 20px;
+        }
+        .badge-new    { background: rgba(1,49,100,0.08);  color: var(--accent2); }
+        .badge-pass   { background: var(--green-bg); color: var(--green); }
+        .badge-retry  { background: var(--yellow-bg); color: var(--yellow); }
+
+        .tc-name { font-size: 15px; font-weight: 700; color: var(--text); }
+        .tc-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; margin-bottom: 14px; }
+
+        /* score bar (shown only when done) */
+        .tc-score { display: none; margin-bottom: 12px; }
+        .topic-card.done .tc-score { display: block; }
+        .sb-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .sb-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+        .sb-val   { font-size: 12px; font-weight: 800; color: var(--green); font-family: var(--mono); }
+        .sb-outer { height: 6px; background: #dde4f0; border-radius: 99px; overflow: hidden; }
+        .sb-inner {
+            height: 100%; border-radius: 99px;
+            background: linear-gradient(90deg, var(--green), #34d399);
+            transition: width 0.9s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        .tc-foot {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 12px; border-top: 1px solid var(--border);
+        }
+        .tc-date { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+
+        .start-btn {
+            background: var(--accent); color: white; border: none;
+            padding: 7px 15px; border-radius: 30px;
+            font-family: var(--font); font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .start-btn:hover { background: var(--accent2); }
+        .topic-card.done .start-btn {
+            background: transparent; color: var(--green);
+            border: 1.5px solid var(--green);
+        }
+        .topic-card.done .start-btn:hover { background: var(--green-bg); }
+
+        /* ─── Quiz panel (slide-up overlay) ─── */
+        #quizOverlay {
+            position: fixed; inset: 0;
+            background: rgba(1,49,100,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: none; align-items: flex-end; justify-content: center;
+        }
+        #quizOverlay.open { display: flex; }
+
+        .quiz-sheet {
+            background: var(--card);
+            border-radius: 26px 26px 0 0;
+            width: 100%; max-width: 660px;
+            max-height: 90vh; overflow-y: auto;
+            padding: 26px 24px 36px;
+            animation: panelUp 0.38s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        @keyframes panelUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        .qs-header {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 18px;
+        }
+        .qs-label { font-size: 10px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .qs-title { font-size: 19px; font-weight: 800; color: var(--accent); margin-top: 3px; }
+        .close-x {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--bg); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; cursor: pointer; flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .close-x:hover { background: var(--red-bg); border-color: var(--red); }
+
+        /* progress row */
+        .qs-prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+        .qs-prog-outer { flex: 1; height: 7px; background: #dde4f0; border-radius: 99px; overflow: hidden; }
+        .qs-prog-inner { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s; }
+        .qs-prog-txt { font-size: 11px; font-family: var(--mono); color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+        /* loading */
+        #qLoading { text-align: center; padding: 50px 0; color: var(--muted); font-size: 14px; }
+
+        /* question */
+        .q-card { animation: qFade 0.3s ease both; }
+        @keyframes qFade { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:none; } }
+
+        .q-num  { font-size: 11px; font-family: var(--mono); color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+        .q-text { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.55; margin-bottom: 18px; }
+
+        .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+        .opt {
+            display: flex; align-items: center; gap: 11px;
+            padding: 13px 15px; background: var(--bg);
+            border: 1.5px solid var(--border); border-radius: 13px;
+            cursor: pointer; transition: all 0.18s;
+            font-family: var(--font); text-align: left;
+        }
+        .opt:hover:not([disabled]) { border-color: var(--accent2); background: rgba(26,107,181,0.05); }
+        .opt.ok  { border-color: var(--green); background: var(--green-bg); }
+        .opt.bad { border-color: var(--red);   background: var(--red-bg); }
+        .opt.show-correct { border-color: var(--green); background: var(--green-bg); }
+
+        .opt-ltr {
+            width: 28px; height: 28px; border-radius: 8px;
+            background: var(--card); border: 1.5px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; font-family: var(--mono);
+            color: var(--muted); flex-shrink: 0; transition: all 0.18s;
+        }
+        .opt.ok  .opt-ltr { background: var(--green); border-color: var(--green); color: #fff; }
+        .opt.bad .opt-ltr { background: var(--red);   border-color: var(--red);   color: #fff; }
+        .opt.show-correct .opt-ltr { background: var(--green); border-color: var(--green); color: #fff; }
+        .opt-txt { font-size: 13px; font-weight: 500; color: var(--text); }
+
+        .feedback {
+            display: none; align-items: center; gap: 8px;
+            padding: 11px 14px; border-radius: 11px;
+            margin-bottom: 18px; font-size: 13px; font-weight: 600;
+            animation: fadeIn 0.25s ease;
+        }
+        .feedback.show { display: flex; }
+        .feedback.ok  { background: var(--green-bg); color: var(--green); }
+        .feedback.bad { background: var(--red-bg);   color: var(--red); }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+        .next-btn {
+            width: 100%; padding: 14px;
+            background: var(--accent); color: white;
+            border: none; border-radius: 13px;
+            font-family: var(--font); font-size: 14px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s;
+            display: none;
+        }
+        .next-btn.show { display: block; }
+        .next-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+
+        /* results */
+        #quizResults { display: none; animation: qFade 0.4s ease; }
+
+        .res-head { text-align: center; padding: 8px 0 24px; }
+        .res-trophy { font-size: 56px; line-height: 1; margin-bottom: 10px; }
+        .res-title  { font-size: 20px; font-weight: 800; color: var(--accent); }
+        .res-sub    { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+        .score-orb {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            margin: 0 auto 22px;
+            box-shadow: 0 8px 28px rgba(1,49,100,0.28);
+        }
+        .score-orb .sn { font-size: 34px; font-weight: 800; color: white; font-family: var(--mono); line-height: 1; }
+        .score-orb .so { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+        .score-orb .sp { font-size: 13px; color: rgba(255,255,255,0.8); font-weight: 600; }
+
+        .res-stats {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 10px; margin-bottom: 20px;
+        }
+        .rs { background: var(--bg); border-radius: 12px; padding: 12px; text-align: center; }
+        .rs-v { font-size: 20px; font-weight: 800; font-family: var(--mono); color: var(--accent); }
+        .rs-l { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+
+        .res-btns { display: flex; gap: 10px; }
+        .res-btns button {
+            flex: 1; padding: 12px; border-radius: 12px;
+            font-family: var(--font); font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .r-retry { background: transparent; border: 1.5px solid var(--accent); color: var(--accent); }
+        .r-retry:hover { background: rgba(1,49,100,0.06); }
+        .r-done  { background: var(--accent); border: none; color: white; }
+        .r-done:hover { background: var(--accent2); }
+
+        .empty-box { text-align: center; padding: 50px 0; color: var(--muted); }
+        .empty-box .em-icon { font-size: 36px; margin-bottom: 10px; }
+        .empty-box p { font-size: 13px; }
+
+        @media (max-width:550px) {
+            .summary-bar { gap: 10px; }
+            .topics-grid { grid-template-columns: 1fr; }
+            body { padding: 18px 14px 48px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="authGate">
+    <div class="spinner"></div>
+    <p style="color:var(--muted);font-size:12px;font-family:var(--font);margin-top:8px;">Loading…</p>
+</div>
+
+<div id="mainApp">
+    <div class="page-head">
+        <h1 id="pageTitle">Quiz Topics</h1>
+        <p id="pageSub">Select a topic to test your knowledge</p>
+    </div>
+
+    <div class="summary-bar">
+        <div class="sum-card">
+            <div class="sum-icon">📚</div>
+            <div>
+                <div class="sum-val" id="sumCompleted">0/7</div>
+                <div class="sum-lbl">Topics Done</div>
+            </div>
+        </div>
+        <div class="sum-card">
+            <div class="sum-icon">🎯</div>
+            <div>
+                <div class="sum-val" id="sumAvg">—</div>
+                <div class="sum-lbl">Avg Score</div>
+            </div>
+        </div>
+        <div class="sum-card">
+            <div class="sum-icon">🏆</div>
+            <div>
+                <div class="sum-val" id="sumBest">—</div>
+                <div class="sum-lbl">Best Topic</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="topics-grid" id="topicsGrid"></div>
+</div>
+
+<!-- QUIZ OVERLAY -->
+<div id="quizOverlay">
+    <div class="quiz-sheet">
+        <div class="qs-header">
+            <div>
+                <div class="qs-label">Quiz</div>
+                <div class="qs-title" id="qsTitle">—</div>
+            </div>
+            <div class="close-x" onclick="closeQuiz()">✕</div>
+        </div>
+
+        <div class="qs-prog-row">
+            <div class="qs-prog-outer">
+                <div class="qs-prog-inner" id="qProgBar" style="width:0%"></div>
+            </div>
+            <div class="qs-prog-txt" id="qProgTxt">0 / 0</div>
+        </div>
+
+        <div id="qLoading">
+            <div class="spinner" style="margin:0 auto 12px;"></div>
+            Fetching questions…
+        </div>
+
+        <div id="qArea" style="display:none;"></div>
+
+        <div id="quizResults">
+            <div class="res-head">
+                <div class="res-trophy" id="resTrophy">🏆</div>
+                <div class="res-title"  id="resTitle">Quiz Complete!</div>
+                <div class="res-sub"    id="resSub">Here's how you did</div>
+            </div>
+            <div class="score-orb">
+                <div class="sn" id="resScore">0</div>
+                <div class="so" id="resOf">/ 0</div>
+                <div class="sp" id="resPct">0%</div>
+            </div>
+            <div class="res-stats">
+                <div class="rs"><div class="rs-v" id="rsC">0</div><div class="rs-l">Correct</div></div>
+                <div class="rs"><div class="rs-v" id="rsW">0</div><div class="rs-l">Wrong</div></div>
+                <div class="rs"><div class="rs-v" id="rsP">0%</div><div class="rs-l">Accuracy</div></div>
+            </div>
+            <div class="res-btns">
+                <button class="r-retry" onclick="retryQuiz()">🔄 Try Again</button>
+                <button class="r-done"  onclick="closeQuiz()">✅ Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {
+    getFirestore, collection, getDocs,
+    doc, getDoc, setDoc
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+    authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
+    projectId: "easy-learning-platform-84bf5",
+    storageBucket: "easy-learning-platform-84bf5.firebasestorage.app",
+    messagingSenderId: "255034087246",
+    appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const TOPICS = [
+    { key:'heat_temperature',  label:'Heat & Temperature',    icon:'🌡️' },
+    { key:'kinematics',        label:'Kinematics',            icon:'🚀' },
+    { key:'electricity',       label:'Electricity',           icon:'⚡' },
+    { key:'optics',            label:'Optics',                icon:'🔭' },
+    { key:'laws_of_motion',    label:'Laws of Motion',        icon:'⚙️' },
+    { key:'work_energy_power', label:'Work, Energy & Power',  icon:'💥' },
+    { key:'magnetism',         label:'Magnetism',             icon:'🧲' },
+];
+const LETTERS = ['A','B','C','D'];
+
+let currentUser   = null;
+let quizResults   = {};
+let qCounts       = {};
+let activeTopic   = null;
+let topicQs       = [];
+let qIdx          = 0;
+let answers       = [];
+let answered      = false;
+
+onAuthStateChanged(auth, async user => {
+    if (!user) { window.top.location.href = '../login/login.html'; return; }
+    currentUser = user;
+    await load();
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('mainApp').style.display  = 'block';
+});
+
+async function load() {
+    await Promise.all([loadResults(), loadQCounts()]);
+    renderSummary();
+    renderGrid();
+}
+
+async function loadResults() {
+    try {
+        const snap = await getDocs(collection(db, "userProgress", currentUser.uid, "quizResults"));
+        snap.forEach(d => quizResults[d.id] = d.data());
+    } catch(e) {}
+}
+
+async function loadQCounts() {
+    try {
+        const snap = await getDocs(collection(db, "challengeQuestions"));
+        TOPICS.forEach(t => qCounts[t.key] = 0);
+        snap.forEach(d => {
+            const k = d.data().topic;
+            if (qCounts[k] !== undefined) qCounts[k]++;
+        });
+    } catch(e) {}
+}
+
+function renderSummary() {
+    const done   = TOPICS.filter(t => quizResults[t.key]).length;
+    const pcts   = TOPICS.filter(t => quizResults[t.key]).map(t => quizResults[t.key].percentage || 0);
+    const avg    = pcts.length ? Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length) : null;
+    const bestT  = pcts.length ? TOPICS.filter(t=>quizResults[t.key]).reduce((a,b)=>
+        (quizResults[a.key].percentage||0)>(quizResults[b.key].percentage||0)?a:b) : null;
+
+    document.getElementById('sumCompleted').textContent = `${done}/7`;
+    document.getElementById('sumAvg').textContent       = avg !== null ? `${avg}%` : '—';
+    document.getElementById('sumBest').textContent      = bestT ? bestT.icon : '—';
+
+    const name = currentUser.displayName || currentUser.email.split('@')[0];
+    document.getElementById('pageTitle').textContent = `Hi, ${name} 👋`;
+    document.getElementById('pageSub').textContent   =
+        done === 7 ? '🏆 All topics completed!' :
+        done === 0 ? 'Pick a topic below to get started.' :
+        `${done} of 7 topics done — keep going!`;
+}
+
+function renderGrid() {
+    const grid = document.getElementById('topicsGrid');
+    grid.innerHTML = '';
+
+    TOPICS.forEach(t => {
+        const r      = quizResults[t.key];
+        const count  = qCounts[t.key] || 0;
+        const done   = !!r;
+        const pct    = done ? (r.percentage || 0) : 0;
+        const best   = done ? (r.bestScore || r.score || 0) : 0;
+        const total  = done ? (r.total || 0) : 0;
+        const att    = done ? (r.attempts || 1) : 0;
+        let date = '';
+        if (done && r.completedAt) {
+            const d = r.completedAt.toDate ? r.completedAt.toDate() : new Date(r.completedAt);
+            date = d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+        }
+
+        let bc, bt;
+        if (!done)        { bc='badge-new';   bt='Not Started'; }
+        else if (pct>=80) { bc='badge-pass';  bt='✓ Passed'; }
+        else              { bc='badge-retry'; bt='Needs Work'; }
+
+        const card = document.createElement('div');
+        card.className = `topic-card ${done?'done':''}`;
+        card.innerHTML = `
+            <div class="tc-top">
+                <div class="tc-icon">${t.icon}</div>
+                <span class="tc-badge ${bc}">${bt}</span>
+            </div>
+            <div class="tc-name">${t.label}</div>
+            <div class="tc-meta">${count} question${count!==1?'s':''} available${att>1?` · ${att} attempts`:''}</div>
+            <div class="tc-score">
+                <div class="sb-row">
+                    <span class="sb-label">Best Score</span>
+                    <span class="sb-val">${best}/${total} &nbsp;(${pct}%)</span>
+                </div>
+                <div class="sb-outer">
+                    <div class="sb-inner" data-pct="${pct}" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="tc-foot">
+                <span class="tc-date">${date ? `Last attempt: ${date}` : 'Ready to begin'}</span>
+                <button class="start-btn" onclick="window.openQuiz('${t.key}','${t.label}');event.stopPropagation();">
+                    ${done ? '🔄 Retry' : '▶ Start'}
+                </button>
+            </div>
+        `;
+        card.onclick = () => window.openQuiz(t.key, t.label);
+        grid.appendChild(card);
+    });
+
+    requestAnimationFrame(() => {
+        document.querySelectorAll('.sb-inner').forEach(el => {
+            el.style.width = (el.dataset.pct || 0) + '%';
+        });
+    });
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────
+window.openQuiz = async function(topicKey, topicLabel) {
+    activeTopic = { key: topicKey, label: topicLabel };
+
+    document.getElementById('qsTitle').textContent   = topicLabel;
+    document.getElementById('qLoading').style.display = 'block';
+    document.getElementById('qArea').style.display    = 'none';
+    document.getElementById('quizResults').style.display = 'none';
+    document.getElementById('quizOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    try {
+        const snap = await getDocs(collection(db, "challengeQuestions"));
+        topicQs = [];
+        snap.forEach(d => {
+            if (d.data().topic === topicKey) topicQs.push({id:d.id,...d.data()});
+        });
+        topicQs = topicQs.sort(()=>Math.random()-0.5).slice(0,10);
+    } catch(e) { topicQs = []; }
+
+    document.getElementById('qLoading').style.display = 'none';
+    document.getElementById('qArea').style.display    = 'block';
+
+    if (topicQs.length === 0) {
+        document.getElementById('qArea').innerHTML = `
+            <div class="empty-box">
+                <div class="em-icon">📭</div>
+                <p>No questions available for this topic yet.<br>Check back soon!</p>
+            </div>`;
+        return;
+    }
+    startQuiz();
+};
+
+function startQuiz() {
+    qIdx = 0; answers = []; answered = false;
+    renderQ();
+}
+
+function renderQ() {
+    const q   = topicQs[qIdx];
+    const tot = topicQs.length;
+    answered  = false;
+
+    document.getElementById('qProgBar').style.width  = (qIdx/tot*100)+'%';
+    document.getElementById('qProgTxt').textContent  = `${qIdx+1} / ${tot}`;
+
+    document.getElementById('qArea').innerHTML = `
+        <div class="q-card">
+            <div class="q-num">Question ${qIdx+1} of ${tot}</div>
+            <div class="q-text">${q.question}</div>
+            <div class="opts">
+                ${q.options.map((o,i)=>`
+                    <button class="opt" id="o${i}" onclick="window.pick(${i})">
+                        <span class="opt-ltr">${LETTERS[i]}</span>
+                        <span class="opt-txt">${o}</span>
+                    </button>`).join('')}
+            </div>
+            <div class="feedback" id="fb"></div>
+            <button class="next-btn" id="nxt" onclick="window.nextQ()">
+                ${qIdx+1<tot ? 'Next Question →' : 'See Results'}
+            </button>
+        </div>`;
+}
+
+window.pick = function(idx) {
+    if (answered) return;
+    answered = true;
+    const q      = topicQs[qIdx];
+    const chosen = LETTERS[idx];
+    const right  = chosen === q.correct;
+    const corrI  = LETTERS.indexOf(q.correct);
+
+    answers.push({chosen, correct:q.correct, isCorrect:right});
+
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    document.getElementById('o'+idx).classList.add(right?'ok':'bad');
+    if (!right) document.getElementById('o'+corrI).classList.add('show-correct');
+
+    const fb = document.getElementById('fb');
+    fb.classList.add('show', right?'ok':'bad');
+    fb.innerHTML = right
+        ? '✅ Correct!'
+        : `❌ Wrong — correct answer: <strong style="margin-left:6px;">${LETTERS[corrI]}. ${q.options[corrI]}</strong>`;
+
+    document.getElementById('nxt').classList.add('show');
+};
+
+window.nextQ = function() {
+    qIdx++;
+    if (qIdx < topicQs.length) renderQ();
+    else showResults();
+};
+
+async function showResults() {
+    const tot     = topicQs.length;
+    const correct = answers.filter(a=>a.isCorrect).length;
+    const pct     = Math.round(correct/tot*100);
+
+    document.getElementById('qProgBar').style.width  = '100%';
+    document.getElementById('qProgTxt').textContent  = `${tot} / ${tot}`;
+    document.getElementById('qArea').style.display   = 'none';
+    document.getElementById('quizResults').style.display = 'block';
+
+    let trophy, title;
+    if (pct===100)   { trophy='🌟'; title='Perfect Score!'; }
+    else if(pct>=80) { trophy='🏆'; title='Excellent Work!'; }
+    else if(pct>=60) { trophy='👍'; title='Good Job!'; }
+    else if(pct>=40) { trophy='📘'; title='Keep Practising!'; }
+    else             { trophy='💪'; title="Don't Give Up!"; }
+
+    document.getElementById('resTrophy').textContent = trophy;
+    document.getElementById('resTitle').textContent  = title;
+    document.getElementById('resSub').textContent    = `You got ${correct} out of ${tot} correct`;
+    document.getElementById('resScore').textContent  = correct;
+    document.getElementById('resOf').textContent     = `/ ${tot}`;
+    document.getElementById('resPct').textContent    = `${pct}%`;
+    document.getElementById('rsC').textContent       = correct;
+    document.getElementById('rsW').textContent       = tot-correct;
+    document.getElementById('rsP').textContent       = `${pct}%`;
+
+    await saveResult(correct, tot, pct);
+    await loadResults();
+    renderSummary();
+    renderGrid();
+}
+
+async function saveResult(score, total, percentage) {
+    try {
+        const ref  = doc(db, "userProgress", currentUser.uid, "quizResults", activeTopic.key);
+        const prev = quizResults[activeTopic.key];
+        await setDoc(ref, {
+            score,
+            total,
+            percentage,
+            bestScore:  Math.max(score,  prev?.bestScore  || prev?.score || 0),
+            bestPct:    Math.max(percentage, prev?.bestPct || prev?.percentage || 0),
+            attempts:   (prev?.attempts || 0) + 1,
+            topicLabel: activeTopic.label,
+            completedAt: new Date(),
+        }, { merge: true });
+    } catch(e) { console.error(e); }
+}
+
+window.retryQuiz = function() {
+    document.getElementById('quizResults').style.display = 'none';
+    document.getElementById('qArea').style.display       = 'block';
+    topicQs = topicQs.sort(()=>Math.random()-0.5);
+    startQuiz();
+};
+
+window.closeQuiz = function() {
+    document.getElementById('quizOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+};
+
+document.getElementById('quizOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('quizOverlay')) closeQuiz();
+});
+</script>
+</body>
+</html>

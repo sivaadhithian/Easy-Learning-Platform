@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Georgia', serif;
+            background: url("../images/tnc2.jpg");
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 60px auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 20px;
+        }
+
+        p {
+            line-height: 1.7;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .accept-btn {
+            display: block;
+            margin: 40px auto 0;
+            padding: 20px 50px;
+            font-size: 15px;
+            background: #3e2525;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.9s;
+        }
+
+        .accept-btn:hover {
+            background: #1a252f;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Terms & Conditions</h1>
+
+    <p>Please read the following terms and conditions carefully before using this platform. By accessing or using our services, you agree to be bound by these terms.</p>
+
+    <h2>1. Appropriate Use</h2>
+    <p>Users are expected to engage with the platform in a respectful and responsible manner. Any misuse or inappropriate behavior is strictly prohibited.</p>
+
+    <h2>2. Purpose of the Platform</h2>
+    <p>This platform is designed to provide educational content in an interactive format. It aims to support learning and conceptual understanding.</p>
+
+    <h2>3. User Safety</h2>
+    <p>Users should not share any personal or sensitive information while using the platform. Safety and privacy are of utmost importance.</p>
+
+    <h2>4. Fair Usage</h2>
+    <p>All users must use the platform fairly. Any attempt to manipulate scores or disrupt the system is not allowed.</p>
+
+    <h2>5. Rewards and Progress</h2>
+    <p>Any points, badges, or progress indicators are for educational motivation purposes only and do not hold real-world value.</p>
+
+    <h2>6. Modifications</h2>
+    <p>The platform may be updated or modified at any time to improve functionality and user experience.</p>
+
+    <h2>7. Guidance</h2>
+    <p>Users are encouraged to seek guidance from parents, teachers, or guardians whenever necessary.</p>
+
+    <p style="text-align:center; margin-top:30px;">
+        By clicking “I Agree”, you acknowledge that you have read and understood these terms.
+    </p>
+
+    <button class="accept-btn" onclick="acceptTerms()">I Agree</button>
+</div>
+
+<script>
+    function acceptTerms() {
+        alert("You have accepted the terms and conditions.");
+        window.location.href = "../login/login.html";
+    }
+</script>
+
+</body>
+</html>

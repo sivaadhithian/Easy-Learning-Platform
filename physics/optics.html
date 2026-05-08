@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optics – Science Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan:    #00B4D8;
+    --indigo:  #4361EE;
+    --violet:  #7209B7;
+    --sky:     #90E0EF;
+    --mint:    #48CAE4;
+    --gold:    #FFD60A;
+    --pink:    #F72585;
+    --dark:    #0D1B2A;
+    --card-bg: #FFFFFF;
+    --shadow:  0 8px 32px rgba(0,0,0,.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #EEF6FB;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0077B6 0%, #4361EE 55%, #7209B7 100%);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(67,97,238,.4);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.15);
+  }
+  .progress-wrap { display:flex; align-items:center; gap:12px; }
+  .page-badge {
+    background: rgba(255,255,255,.25);
+    border: 2px solid rgba(255,255,255,.6);
+    color: #fff;
+    font-weight: 800;
+    font-size: .95rem;
+    border-radius: 50px;
+    padding: 5px 16px;
+    backdrop-filter: blur(4px);
+  }
+  .progress-bar-outer {
+    width: 140px; height: 10px;
+    background: rgba(255,255,255,.3);
+    border-radius: 99px; overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  .stage { max-width:900px; margin:40px auto 30px; padding:0 20px; }
+
+  .slide { display:none; animation: slideIn .45s cubic-bezier(.22,1,.36,1); }
+  .slide.active { display:block; }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(28px) scale(.97); }
+    to   { opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 3px solid transparent;
+  }
+  .card-header {
+    padding: 28px 36px 20px;
+    display: flex; align-items:center; gap:18px;
+  }
+  .topic-icon {
+    width:64px; height:64px; border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; font-size:2rem;
+  }
+  .card-header h2 {
+    font-family:'Fredoka One',cursive;
+    font-size:2rem; line-height:1.15;
+  }
+  .card-body {
+    display:grid; grid-template-columns:1fr 340px;
+    gap:0; border-top:2px solid #EAF0F8;
+  }
+  @media(max-width:700px){
+    .card-body { grid-template-columns:1fr; }
+    .slide-art { border-left:none!important; border-top:2px solid #EAF0F8; }
+  }
+  .slide-text { padding:30px 36px; }
+  .slide-text p { font-size:1.05rem; line-height:1.75; color:#333; margin-bottom:14px; }
+  .fact-box {
+    border-radius:16px; padding:16px 20px; margin:18px 0;
+    font-weight:700; font-size:.97rem; border-left:5px solid; line-height:1.55;
+  }
+  .key-list { list-style:none; margin:14px 0; }
+  .key-list li {
+    padding:9px 14px 9px 42px; position:relative;
+    font-size:1rem; color:#333; line-height:1.5;
+    margin-bottom:8px; border-radius:10px; background:#F4F8FC;
+  }
+  .key-list li::before { content:attr(data-icon); position:absolute; left:12px; top:9px; font-size:1.1rem; }
+
+  .slide-art {
+    border-left:2px solid #EAF0F8;
+    display:flex; align-items:center; justify-content:center;
+    padding:30px 24px; background:#F8FBFF;
+  }
+  .slide-art svg { width:100%; max-width:280px; height:auto; filter:drop-shadow(0 6px 18px rgba(0,0,0,.1)); }
+
+  /* Quiz box */
+  .quiz-box {
+    background: #EEF2FF;
+    border: 2px dashed var(--indigo);
+    border-radius: 18px; padding:20px 24px; margin-top:20px;
+  }
+  .quiz-box p.q-label {
+    font-weight:800; color:var(--indigo); margin-bottom:12px;
+    font-size:.95rem; text-transform:uppercase; letter-spacing:.5px;
+  }
+  .quiz-box p.question { font-size:1.05rem; font-weight:700; color:#222; margin-bottom:14px; }
+  .quiz-opts { display:flex; flex-direction:column; gap:8px; }
+  .quiz-opts button {
+    background:#fff; border:2px solid #C8D5F8;
+    border-radius:12px; padding:10px 16px;
+    font-family:'Nunito',sans-serif; font-size:.97rem; font-weight:600;
+    color:#333; cursor:pointer; text-align:left; transition:all .2s;
+  }
+  .quiz-opts button:hover { border-color:var(--indigo); background:#EEF2FF; }
+  .quiz-opts button.correct { background:#DFFAEE; border-color:#06D6A0; color:#057A55; }
+  .quiz-opts button.wrong   { background:#FDE8EB; border-color:#EF233C; color:#B91C1C; }
+  .quiz-feedback { margin-top:10px; font-weight:700; font-size:.95rem; display:none; }
+
+  /* Nav */
+  .nav-bar { display:flex; justify-content:space-between; align-items:center; margin-top:28px; padding:0 4px; }
+  .nav-btn {
+    display:flex; align-items:center; gap:8px;
+    padding:13px 28px; border-radius:50px; border:none;
+    font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800;
+    cursor:pointer; transition:transform .15s, box-shadow .15s;
+    box-shadow:0 4px 14px rgba(0,0,0,.15);
+  }
+  .nav-btn:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(0,0,0,.2); }
+  .nav-btn.prev { background:#fff; color:var(--dark); }
+  .nav-btn.next { background:linear-gradient(135deg,var(--cyan),var(--indigo)); color:#fff; }
+  .nav-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+  .dots { display:flex; gap:7px; }
+  .dot {
+    width:10px; height:10px; border-radius:50%;
+    background:#C8D5F8; cursor:pointer; transition:background .25s, transform .25s;
+  }
+  .dot.active { background:var(--cyan); transform:scale(1.4); }
+
+  /* Themes */
+  .theme-cyan .card        { border-color:#A8EAF5; }
+  .theme-cyan .card-header { background:linear-gradient(135deg,#E0F7FA,#B2EBF2); }
+  .theme-cyan .card-header h2 { color:#0077B6; }
+  .theme-cyan .topic-icon  { background:linear-gradient(135deg,var(--cyan),#00D4FF); }
+  .theme-cyan .fact-box    { background:#E0F7FA; border-color:var(--cyan); color:#005F73; }
+
+  .theme-indigo .card        { border-color:#C8D5F8; }
+  .theme-indigo .card-header { background:linear-gradient(135deg,#EEF2FF,#DBEAFE); }
+  .theme-indigo .card-header h2 { color:var(--indigo); }
+  .theme-indigo .topic-icon  { background:linear-gradient(135deg,var(--indigo),#818CF8); }
+  .theme-indigo .fact-box    { background:#EEF2FF; border-color:var(--indigo); color:#3730A3; }
+
+  .theme-violet .card        { border-color:#DDD6FE; }
+  .theme-violet .card-header { background:linear-gradient(135deg,#F5F3FF,#EDE9FE); }
+  .theme-violet .card-header h2 { color:var(--violet); }
+  .theme-violet .topic-icon  { background:linear-gradient(135deg,var(--violet),#A855F7); }
+  .theme-violet .fact-box    { background:#F5F3FF; border-color:var(--violet); color:#5B21B6; }
+
+  .theme-sky .card        { border-color:#BAE6FD; }
+  .theme-sky .card-header { background:linear-gradient(135deg,#F0F9FF,#E0F2FE); }
+  .theme-sky .card-header h2 { color:#0369A1; }
+  .theme-sky .topic-icon  { background:linear-gradient(135deg,#38BDF8,#0EA5E9); }
+  .theme-sky .fact-box    { background:#F0F9FF; border-color:#38BDF8; color:#0C4A6E; }
+
+  .theme-mint .card        { border-color:#A7F3D0; }
+  .theme-mint .card-header { background:linear-gradient(135deg,#ECFDF5,#D1FAE5); }
+  .theme-mint .card-header h2 { color:#065F46; }
+  .theme-mint .topic-icon  { background:linear-gradient(135deg,#34D399,#10B981); }
+  .theme-mint .fact-box    { background:#ECFDF5; border-color:#34D399; color:#064E3B; }
+
+  .theme-gold .card        { border-color:#FDE68A; }
+  .theme-gold .card-header { background:linear-gradient(135deg,#FFFBEB,#FEF3C7); }
+  .theme-gold .card-header h2 { color:#92400E; }
+  .theme-gold .topic-icon  { background:linear-gradient(135deg,var(--gold),#FBBF24); }
+  .theme-gold .fact-box    { background:#FFFBEB; border-color:var(--gold); color:#78350F; }
+
+  /* Congrats */
+  .congrats-wrap { text-align:center; padding:60px 40px; }
+  .congrats-wrap h2 {
+    font-family:'Fredoka One',cursive; font-size:2.8rem;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:16px;
+  }
+  .congrats-wrap p { font-size:1.15rem; color:#555; margin-bottom:30px; }
+  .star-row { font-size:2.8rem; margin-bottom:20px; }
+  .restart-btn {
+    background:linear-gradient(135deg,var(--cyan),var(--indigo));
+    color:#fff; border:none; border-radius:50px;
+    padding:14px 36px; font-family:'Nunito',sans-serif;
+    font-size:1.1rem; font-weight:800; cursor:pointer;
+    box-shadow:0 6px 20px rgba(67,97,238,.4); transition:transform .15s;
+  }
+  .restart-btn:hover { transform:scale(1.04); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔭 Optics</h1>
+  <div class="progress-wrap">
+    <div class="page-badge" id="pageBadge">1 / 10</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:10%"></div>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- SLIDE 1 – What is Light? -->
+  <div class="slide active theme-cyan" data-index="0">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">💡</div>
+        <h2>What is Light?</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Light</strong> is a form of energy that travels as <em>electromagnetic waves</em>. It is the fastest thing in the universe — light travels at <strong>300,000 km/s</strong> in a vacuum!</p>
+          <div class="fact-box">
+            <strong>Speed of Light (c):</strong> 3 × 10⁸ m/s &nbsp;|&nbsp; Light from the Sun takes ~8 minutes to reach Earth!
+          </div>
+          <ul class="key-list">
+            <li data-icon="🌊">Light travels as a transverse electromagnetic wave.</li>
+            <li data-icon="📦">It does <strong>not need a medium</strong> — it can travel through vacuum.</li>
+            <li data-icon="👁️">We see objects because light reflects off them into our eyes.</li>
+          </ul>
+          <div class="quiz-box">
+            <p class="q-label">🤔 Quick Check</p>
+            <p class="question">What is the speed of light in vacuum?</p>
+            <div class="quiz-opts">
+              <button onclick="checkAns(this,false)">A) 3 × 10⁶ m/s</button>
+              <button onclick="checkAns(this,true)">B) 3 × 10⁸ m/s</button>
+              <button onclick="checkAns(this,false)">C) 3 × 10⁴ m/s</button>
+            </div>
+            <p class="quiz-feedback" id="qf0"></p>
+          </div>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#E0F7FA"/>
+            <!-- Sun -->
+            <circle cx="60" cy="70" r="35" fill="#FFD60A" opacity=".9"/>
+            <circle cx="60" cy="70" r="24" fill="#FFC300"/>
+            <!-- rays -->
+            <line x1="60" y1="25" x2="60" y2="10" stroke="#FFD60A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="95" y1="40" x2="107" y2="28" stroke="#FFD60A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="105" y1="70" x2="120" y2="70" stroke="#FFD60A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="25" y1="40" x2="13" y2="28" stroke="#FFD60A" stroke-width="3" stroke-linecap="round"/>
+            <!-- light beam -->
+            <path d="M95 80 L210 200" stroke="#00B4D8" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+            <path d="M100 88 L215 208" stroke="#4361EE" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+            <path d="M90 73 L205 193" stroke="#90E0EF" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+            <!-- speed label -->
+            <rect x="30" y="200" width="180" height="50" rx="14" fill="#0077B6" opacity=".9"/>
+            <text x="120" y="220" text-anchor="middle" font-size="11" fill="#90E0EF" font-family="Nunito" font-weight="700">Speed of Light</text>
+            <text x="120" y="240" text-anchor="middle" font-size="14" fill="#FFD60A" font-family="Fredoka One">3 × 10⁸ m/s</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 – Reflection -->
+  <div class="slide theme-indigo" data-index="1">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🪞</div>
+        <h2>Reflection of Light</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Reflection</strong> is when light bounces off a surface. Mirrors work because of reflection! There are two important laws that govern this.</p>
+          <div class="fact-box">
+            <strong>Law 1:</strong> The angle of incidence = angle of reflection<br>
+            <strong>Law 2:</strong> The incident ray, reflected ray, and normal are all in the same plane.
+          </div>
+          <ul class="key-list">
+            <li data-icon="📐">The <strong>normal</strong> is an imaginary line perpendicular to the mirror surface.</li>
+            <li data-icon="🪞"><strong>Specular reflection</strong>: smooth surface → sharp image (mirrors).</li>
+            <li data-icon="🌫️"><strong>Diffuse reflection</strong>: rough surface → scattered light (walls, paper).</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#EEF2FF"/>
+            <!-- mirror -->
+            <rect x="110" y="30" width="8" height="200" rx="4" fill="#818CF8"/>
+            <line x1="114" y1="30" x2="114" y2="230" stroke="#4361EE" stroke-width="3"/>
+            <!-- normal -->
+            <line x1="114" y1="130" x2="114" y2="50" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,3"/>
+            <text x="118" y="48" font-size="9" fill="#64748B" font-family="Nunito" font-weight="700">Normal</text>
+            <!-- incident ray -->
+            <line x1="20" y1="60" x2="114" y2="130" stroke="#00B4D8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrI)"/>
+            <defs>
+              <marker id="arrI" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#00B4D8"/>
+              </marker>
+              <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#7209B7"/>
+              </marker>
+            </defs>
+            <!-- reflected ray -->
+            <line x1="114" y1="130" x2="20" y2="200" stroke="#7209B7" stroke-width="3" stroke-linecap="round" marker-end="url(#arrR)"/>
+            <!-- angle arcs -->
+            <path d="M114 95 Q95 112 80 130" fill="none" stroke="#00B4D8" stroke-width="1.5"/>
+            <path d="M114 95 Q95 148 80 130" fill="none" stroke="#7209B7" stroke-width="1.5"/>
+            <!-- labels -->
+            <text x="25" y="100" font-size="10" fill="#00B4D8" font-family="Nunito" font-weight="800">Incident</text>
+            <text x="25" y="190" font-size="10" fill="#7209B7" font-family="Nunito" font-weight="800">Reflected</text>
+            <text x="58" y="118" font-size="9" fill="#00B4D8" font-family="Nunito" font-weight="700">∠i</text>
+            <text x="58" y="148" font-size="9" fill="#7209B7" font-family="Nunito" font-weight="700">∠r</text>
+            <text x="120" y="270" text-anchor="middle" font-size="13" fill="#4361EE" font-family="Fredoka One">∠i = ∠r always!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 – Types of Mirrors -->
+  <div class="slide theme-sky" data-index="2">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔭</div>
+        <h2>Types of Mirrors</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>Not all mirrors are flat! There are three main types, each creating different kinds of images.</p>
+          <ul class="key-list">
+            <li data-icon="📏"><strong>Plane Mirror:</strong> Flat surface. Image is virtual, erect, and same size. Used in bathrooms.</li>
+            <li data-icon="🥄"><strong>Concave Mirror:</strong> Curves inward like a bowl. Can form real or virtual images. Used in torches, shaving mirrors, car headlights.</li>
+            <li data-icon="🚗"><strong>Convex Mirror:</strong> Curves outward. Always forms a virtual, diminished, erect image. Used as rear-view mirrors — wider field of view!</li>
+          </ul>
+          <div class="fact-box">
+            Dentists use <strong>concave mirrors</strong> to see a magnified view of teeth. A car's rear-view mirror is <strong>convex</strong> because it shows a wider area.
+          </div>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F0F9FF"/>
+            <!-- Plane -->
+            <text x="40" y="28" font-size="11" fill="#0369A1" font-family="Nunito" font-weight="800">PLANE</text>
+            <rect x="30" y="35" width="6" height="60" rx="3" fill="#38BDF8"/>
+            <line x1="20" y1="65" x2="33" y2="65" stroke="#00B4D8" stroke-width="2.5" marker-end="url(#a1)"/>
+            <line x1="36" y1="65" x2="60" y2="65" stroke="#7209B7" stroke-width="2.5" marker-end="url(#a2)"/>
+            <defs>
+              <marker id="a1" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#00B4D8"/></marker>
+              <marker id="a2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#7209B7"/></marker>
+              <marker id="a3" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0EA5E9"/></marker>
+              <marker id="a4" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#7209B7"/></marker>
+            </defs>
+            <!-- Concave -->
+            <text x="95" y="28" font-size="11" fill="#0369A1" font-family="Nunito" font-weight="800">CONCAVE</text>
+            <path d="M115 35 Q100 65 115 95" stroke="#38BDF8" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <line x1="85" y1="55" x2="112" y2="65" stroke="#0EA5E9" stroke-width="2" marker-end="url(#a3)"/>
+            <line x1="112" y1="65" x2="85" y2="75" stroke="#7209B7" stroke-width="2" marker-end="url(#a4)"/>
+            <!-- converging -->
+            <line x1="85" y1="45" x2="112" y2="65" stroke="#0EA5E9" stroke-width="2" opacity=".5"/>
+            <line x1="112" y1="65" x2="85" y2="85" stroke="#7209B7" stroke-width="2" opacity=".5"/>
+            <!-- Convex -->
+            <text x="155" y="28" font-size="11" fill="#0369A1" font-family="Nunito" font-weight="800">CONVEX</text>
+            <path d="M170 35 Q185 65 170 95" stroke="#38BDF8" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <line x1="210" y1="55" x2="173" y2="65" stroke="#0EA5E9" stroke-width="2" marker-end="url(#a3)"/>
+            <line x1="173" y1="65" x2="210" y2="75" stroke="#7209B7" stroke-width="2" marker-end="url(#a4)"/>
+            <!-- divider line -->
+            <line x1="20" y1="105" x2="220" y2="105" stroke="#BAE6FD" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <!-- applications -->
+            <text x="40" y="128" font-size="10" fill="#0369A1" font-family="Nunito" font-weight="700">Bathroom mirrors</text>
+            <text x="82" y="128" font-size="10" fill="#0369A1" font-family="Nunito" font-weight="700"></text>
+            <text x="32" y="148" font-size="18" text-anchor="middle">🪞</text>
+            <text x="120" y="148" font-size="18" text-anchor="middle">🔦</text>
+            <text x="200" y="148" font-size="18" text-anchor="middle">🚗</text>
+            <text x="32" y="168" text-anchor="middle" font-size="9" fill="#555" font-family="Nunito">Bathroom</text>
+            <text x="120" y="168" text-anchor="middle" font-size="9" fill="#555" font-family="Nunito">Torch / Telescope</text>
+            <text x="200" y="168" text-anchor="middle" font-size="9" fill="#555" font-family="Nunito">Rear-view</text>
+            <text x="120" y="280" text-anchor="middle" font-size="13" fill="#0369A1" font-family="Fredoka One">Each mirror, a different world!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 – Refraction -->
+  <div class="slide theme-indigo" data-index="3">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🌊</div>
+        <h2>Refraction of Light</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Refraction</strong> is the bending of light when it passes from one medium into another (e.g., air to water). It bends because light changes speed!</p>
+          <div class="fact-box">
+            <strong>Snell's Law:</strong> n₁ sin θ₁ = n₂ sin θ₂ &nbsp;|&nbsp; <em>n</em> is the refractive index of the medium.
+          </div>
+          <ul class="key-list">
+            <li data-icon="💧">A straw in a glass of water looks <strong>bent</strong> — that's refraction!</li>
+            <li data-icon="📖">Light slows down in denser media (glass, water) → it bends toward normal.</li>
+            <li data-icon="🌈">Refraction causes a <strong>prism</strong> to split white light into a rainbow of colours.</li>
+            <li data-icon="🔮">Higher refractive index = light slows more & bends more.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#EEF2FF"/>
+            <!-- air / water interface -->
+            <rect x="20" y="140" width="200" height="130" rx="10" fill="#BFDBFE" opacity=".6"/>
+            <text x="30" y="135" font-size="10" fill="#4361EE" font-family="Nunito" font-weight="700">AIR</text>
+            <text x="30" y="165" font-size="10" fill="#1D4ED8" font-family="Nunito" font-weight="700">WATER (denser)</text>
+            <!-- normal -->
+            <line x1="120" y1="30" x2="120" y2="280" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,3"/>
+            <!-- incident -->
+            <line x1="40" y1="50" x2="120" y2="140" stroke="#00B4D8" stroke-width="3" stroke-linecap="round" marker-end="url(#rI)"/>
+            <!-- refracted -->
+            <line x1="120" y1="140" x2="160" y2="270" stroke="#7209B7" stroke-width="3" stroke-linecap="round" marker-end="url(#rR)"/>
+            <defs>
+              <marker id="rI" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#00B4D8"/></marker>
+              <marker id="rR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#7209B7"/></marker>
+            </defs>
+            <!-- angle labels -->
+            <text x="70" y="115" font-size="10" fill="#00B4D8" font-family="Nunito" font-weight="700">θ₁ (incident)</text>
+            <text x="125" y="185" font-size="10" fill="#7209B7" font-family="Nunito" font-weight="700">θ₂ (refracted)</text>
+            <text x="120" y="295" text-anchor="middle" font-size="12" fill="#4361EE" font-family="Fredoka One">Bends toward normal!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 – Lenses -->
+  <div class="slide theme-violet" data-index="4">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🔬</div>
+        <h2>Lenses</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>A <strong>lens</strong> is a curved piece of transparent glass or plastic that refracts light to form images. There are two main types.</p>
+          <ul class="key-list">
+            <li data-icon="🔍"><strong>Convex (Converging) Lens:</strong> Thicker at the centre. Bends rays <em>toward</em> each other (converges). Used in magnifying glasses, cameras, the human eye.</li>
+            <li data-icon="👓"><strong>Concave (Diverging) Lens:</strong> Thinner at the centre. Spreads rays <em>apart</em>. Used in glasses for short-sightedness.</li>
+          </ul>
+          <div class="fact-box">
+            <strong>Lens Formula:</strong> 1/f = 1/v − 1/u &nbsp;|&nbsp; <strong>Power of Lens:</strong> P = 1/f (in dioptres)
+          </div>
+          <p>The <strong>focal length (f)</strong> is the distance between the lens centre and the focal point where parallel rays converge.</p>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F5F3FF"/>
+            <!-- Convex lens -->
+            <text x="60" y="25" text-anchor="middle" font-size="10" fill="#7209B7" font-family="Nunito" font-weight="800">CONVEX</text>
+            <path d="M50 40 Q70 80 50 120" stroke="#7209B7" stroke-width="3.5" fill="none"/>
+            <path d="M70 40 Q50 80 70 120" stroke="#7209B7" stroke-width="3.5" fill="none"/>
+            <line x1="10" y1="60" x2="55" y2="80" stroke="#00B4D8" stroke-width="2" marker-end="url(#lA)"/>
+            <line x1="10" y1="100" x2="55" y2="80" stroke="#00B4D8" stroke-width="2" marker-end="url(#lA)"/>
+            <line x1="55" y1="80" x2="110" y2="80" stroke="#F72585" stroke-width="2.5" stroke-dasharray="4,3"/>
+            <text x="110" y="84" font-size="9" fill="#F72585" font-family="Nunito" font-weight="700">Focus</text>
+            <defs>
+              <marker id="lA" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#00B4D8"/></marker>
+              <marker id="lB" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#00B4D8"/></marker>
+            </defs>
+
+            <!-- divider -->
+            <line x1="20" y1="148" x2="220" y2="148" stroke="#DDD6FE" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+            <!-- Concave lens -->
+            <text x="60" y="170" text-anchor="middle" font-size="10" fill="#7209B7" font-family="Nunito" font-weight="800">CONCAVE</text>
+            <path d="M40 178 Q60 215 40 255" stroke="#7209B7" stroke-width="3.5" fill="none"/>
+            <path d="M80 178 Q60 215 80 255" stroke="#7209B7" stroke-width="3.5" fill="none"/>
+            <line x1="10" y1="200" x2="57" y2="215" stroke="#00B4D8" stroke-width="2" marker-end="url(#lB)"/>
+            <line x1="10" y1="230" x2="57" y2="215" stroke="#00B4D8" stroke-width="2" marker-end="url(#lB)"/>
+            <line x1="57" y1="215" x2="110" y2="195" stroke="#F72585" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="57" y1="215" x2="110" y2="235" stroke="#F72585" stroke-width="2" stroke-dasharray="4,3"/>
+
+            <text x="120" y="290" text-anchor="middle" font-size="12" fill="#7209B7" font-family="Fredoka One">1/f = 1/v − 1/u</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 – Dispersion & Rainbow -->
+  <div class="slide theme-gold" data-index="5">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">🌈</div>
+        <h2>Dispersion of Light</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Dispersion</strong> is the splitting of white light into its component colours. White light is not a single colour — it is a mix of all colours of the visible spectrum!</p>
+          <div class="fact-box">
+            <strong>VIBGYOR:</strong> Violet · Indigo · Blue · Green · Yellow · Orange · Red<br>
+            Violet bends the most; Red bends the least through a prism.
+          </div>
+          <ul class="key-list">
+            <li data-icon="🔺">A <strong>glass prism</strong> causes dispersion by refracting different colours by different amounts.</li>
+            <li data-icon="🌧️">Rainbows happen when sunlight is dispersed by water droplets in the air — each droplet acts like a tiny prism!</li>
+            <li data-icon="🎨">Different colours = different wavelengths. Violet has shortest wavelength; Red has longest.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#FFFBEB"/>
+            <!-- prism triangle -->
+            <polygon points="80,50 160,200 20,200" fill="#DBEAFE" stroke="#4361EE" stroke-width="2.5" opacity=".85"/>
+            <!-- white ray in -->
+            <line x1="10" y1="120" x2="72" y2="135" stroke="white" stroke-width="4" stroke-linecap="round"/>
+            <line x1="10" y1="120" x2="72" y2="135" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+            <!-- spectrum out -->
+            <line x1="120" y1="145" x2="220" y2="110" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="120" y1="148" x2="220" y2="122" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="120" y1="152" x2="220" y2="136" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="120" y1="156" x2="220" y2="150" stroke="#CA8A04" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="120" y1="159" x2="220" y2="162" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="120" y1="163" x2="220" y2="176" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- labels -->
+            <text x="225" y="113" font-size="9" fill="#7C3AED" font-family="Nunito" font-weight="700">Violet</text>
+            <text x="225" y="126" font-size="9" fill="#2563EB" font-family="Nunito" font-weight="700">Blue</text>
+            <text x="225" y="139" font-size="9" fill="#16A34A" font-family="Nunito" font-weight="700">Green</text>
+            <text x="225" y="153" font-size="9" fill="#CA8A04" font-family="Nunito" font-weight="700">Yellow</text>
+            <text x="225" y="165" font-size="9" fill="#EA580C" font-family="Nunito" font-weight="700">Orange</text>
+            <text x="225" y="179" font-size="9" fill="#DC2626" font-family="Nunito" font-weight="700">Red</text>
+            <!-- caption -->
+            <text x="120" y="240" text-anchor="middle" font-size="11" fill="#92400E" font-family="Nunito" font-weight="700">White light = all colours!</text>
+            <text x="120" y="265" text-anchor="middle" font-size="13" fill="#78350F" font-family="Fredoka One">V I B G Y O R</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 – Human Eye -->
+  <div class="slide theme-cyan" data-index="6">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">👁️</div>
+        <h2>The Human Eye</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>The eye is nature's own <strong>optical instrument</strong>! It works like a camera — focusing light onto the retina to form an image.</p>
+          <ul class="key-list">
+            <li data-icon="⭕"><strong>Cornea:</strong> The transparent front cover — first to refract light.</li>
+            <li data-icon="🔲"><strong>Iris & Pupil:</strong> Control how much light enters (like a camera aperture).</li>
+            <li data-icon="💎"><strong>Lens:</strong> A flexible convex lens that fine-tunes focus by changing shape (<em>accommodation</em>).</li>
+            <li data-icon="📺"><strong>Retina:</strong> The screen at the back — contains rods (dim light) and cones (colour).</li>
+            <li data-icon="🧠"><strong>Optic Nerve:</strong> Sends the image signal to the brain.</li>
+          </ul>
+          <div class="fact-box">
+            The image on the retina is <strong>inverted</strong> (upside-down), but the brain flips it back so we see correctly!
+          </div>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#E0F7FA"/>
+            <!-- eyeball -->
+            <ellipse cx="110" cy="140" rx="90" ry="90" fill="#F0F9FF" stroke="#00B4D8" stroke-width="3"/>
+            <!-- retina (back arc) -->
+            <path d="M35 110 Q20 140 35 170" stroke="#F72585" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- lens -->
+            <ellipse cx="130" cy="140" rx="16" ry="28" fill="#BFDBFE" stroke="#4361EE" stroke-width="2"/>
+            <!-- iris -->
+            <circle cx="155" cy="140" r="22" fill="#7C3AED" opacity=".8"/>
+            <!-- pupil -->
+            <circle cx="155" cy="140" r="10" fill="#0D1B2A"/>
+            <!-- cornea -->
+            <path d="M175 115 Q210 140 175 165" stroke="#00B4D8" stroke-width="3.5" fill="none"/>
+            <!-- optic nerve -->
+            <line x1="20" y1="140" x2="-10" y2="140" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+            <!-- labels -->
+            <text x="22" y="200" font-size="9" fill="#DB2777" font-family="Nunito" font-weight="700">Retina</text>
+            <text x="118" y="182" font-size="9" fill="#1D4ED8" font-family="Nunito" font-weight="700">Lens</text>
+            <text x="138" y="175" font-size="9" fill="#5B21B6" font-family="Nunito" font-weight="700">Iris</text>
+            <text x="180" y="105" font-size="9" fill="#0077B6" font-family="Nunito" font-weight="700">Cornea</text>
+            <text x="120" y="272" text-anchor="middle" font-size="13" fill="#005F73" font-family="Fredoka One">Nature's Camera!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 – Defects of Vision -->
+  <div class="slide theme-violet" data-index="7">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">👓</div>
+        <h2>Defects of Vision</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p>Sometimes the eye cannot focus light correctly on the retina. These are called <strong>defects of vision</strong>, and they can be corrected with lenses!</p>
+          <ul class="key-list">
+            <li data-icon="🔍"><strong>Myopia (Short-sightedness):</strong> Can see near objects clearly, but far objects are blurry. Image forms in front of retina. Corrected by a <em>concave lens</em>.</li>
+            <li data-icon="🔭"><strong>Hypermetropia (Long-sightedness):</strong> Can see far objects clearly, but near objects are blurry. Image forms behind the retina. Corrected by a <em>convex lens</em>.</li>
+            <li data-icon="📐"><strong>Astigmatism:</strong> Uneven curvature of the cornea causes distorted vision. Corrected by a cylindrical lens.</li>
+          </ul>
+          <div class="fact-box">
+            Reading glasses for older adults are convex lenses — they help the ageing eye focus on nearby text once again!
+          </div>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#F5F3FF"/>
+            <!-- Normal -->
+            <text x="120" y="22" text-anchor="middle" font-size="10" fill="#7209B7" font-family="Nunito" font-weight="800">NORMAL EYE</text>
+            <ellipse cx="120" cy="55" rx="75" ry="35" fill="#EDE9FE" stroke="#7209B7" stroke-width="2"/>
+            <circle cx="170" cy="55" r="12" fill="#7C3AED" opacity=".7"/>
+            <circle cx="170" cy="55" r="6" fill="#0D1B2A"/>
+            <line x1="50" y1="55" x2="45" y2="55" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <text x="48" y="48" font-size="8" fill="#7209B7" font-family="Nunito" font-weight="700">Focus on retina ✓</text>
+            <!-- rays converge on retina -->
+            <line x1="195" y1="40" x2="50" y2="55" stroke="#00B4D8" stroke-width="1.5"/>
+            <line x1="195" y1="70" x2="50" y2="55" stroke="#00B4D8" stroke-width="1.5"/>
+
+            <line x1="20" y1="108" x2="220" y2="108" stroke="#DDD6FE" stroke-width="1" stroke-dasharray="4,3"/>
+
+            <!-- Myopia -->
+            <text x="120" y="128" text-anchor="middle" font-size="10" fill="#DC2626" font-family="Nunito" font-weight="800">MYOPIA — concave lens fix</text>
+            <ellipse cx="120" cy="160" rx="75" ry="35" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+            <circle cx="170" cy="160" r="12" fill="#7C3AED" opacity=".7"/>
+            <circle cx="170" cy="160" r="6" fill="#0D1B2A"/>
+            <line x1="100" y1="145" x2="50" y2="160" stroke="#00B4D8" stroke-width="1.5"/>
+            <line x1="100" y1="175" x2="50" y2="160" stroke="#00B4D8" stroke-width="1.5"/>
+            <text x="95" y="160" font-size="8" fill="#DC2626" font-family="Nunito">Focus in front ✗</text>
+            <!-- concave lens symbol -->
+            <path d="M185 148 Q178 160 185 172" stroke="#7209B7" stroke-width="2.5" fill="none"/>
+            <path d="M195 148 Q202 160 195 172" stroke="#7209B7" stroke-width="2.5" fill="none"/>
+
+            <text x="120" y="285" text-anchor="middle" font-size="12" fill="#7209B7" font-family="Fredoka One">Right lens = clear vision!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 – Total Internal Reflection -->
+  <div class="slide theme-mint" data-index="8">
+    <div class="card">
+      <div class="card-header">
+        <div class="topic-icon">💎</div>
+        <h2>Total Internal Reflection</h2>
+      </div>
+      <div class="card-body">
+        <div class="slide-text">
+          <p><strong>Total Internal Reflection (TIR)</strong> occurs when light tries to pass from a denser medium to a rarer medium at an angle greater than the <em>critical angle</em>. Instead of passing through, all the light reflects back!</p>
+          <div class="fact-box">
+            TIR only happens when: (1) light goes from <strong>denser → rarer</strong> medium, and (2) the angle of incidence exceeds the <strong>critical angle</strong>.
+          </div>
+          <ul class="key-list">
+            <li data-icon="💎">Diamonds sparkle because of TIR — they are cut to maximise internal reflection.</li>
+            <li data-icon="🌐"><strong>Optical fibres</strong> use TIR to carry data (internet cables!) and light over long distances.</li>
+            <li data-icon="🌊">Mirage (seeing water on a hot road) is caused by TIR in layers of hot air.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="300" rx="20" fill="#ECFDF5"/>
+            <!-- optical fibre shape -->
+            <rect x="20" y="120" width="200" height="60" rx="30" fill="#A7F3D0" stroke="#34D399" stroke-width="2.5"/>
+            <!-- TIR rays inside -->
+            <line x1="30" y1="150" x2="80" y2="125" stroke="#00B4D8" stroke-width="2.5" marker-end="url(#tA)"/>
+            <line x1="80" y1="125" x2="140" y2="175" stroke="#00B4D8" stroke-width="2.5" marker-end="url(#tA)"/>
+            <line x1="140" y1="175" x2="200" y2="125" stroke="#00B4D8" stroke-width="2.5" marker-end="url(#tA)"/>
+            <line x1="200" y1="125" x2="225" y2="150" stroke="#00B4D8" stroke-width="2.5"/>
+            <defs>
+              <marker id="tA" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#00B4D8"/></marker>
+            </defs>
+            <!-- label -->
+            <text x="120" y="115" text-anchor="middle" font-size="10" fill="#065F46" font-family="Nunito" font-weight="700">Denser medium (glass/water)</text>
+            <text x="120" y="200" text-anchor="middle" font-size="9" fill="#065F46" font-family="Nunito" font-weight="700">Light stays trapped inside!</text>
+            <!-- diamond -->
+            <polygon points="120,220 100,245 120,270 140,245" fill="#BFDBFE" stroke="#4361EE" stroke-width="2" opacity=".9"/>
+            <line x1="100" y1="245" x2="120" y2="220" stroke="#00B4D8" stroke-width="1.5" opacity=".7"/>
+            <line x1="140" y1="245" x2="120" y2="270" stroke="#7209B7" stroke-width="1.5" opacity=".7"/>
+            <text x="120" y="295" text-anchor="middle" font-size="13" fill="#065F46" font-family="Fredoka One">Fibre Optics & Diamonds!</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 – Congratulations -->
+  <div class="slide" data-index="9">
+    <div class="card" style="border-color:#00B4D8">
+      <div class="congrats-wrap">
+        <div class="star-row">⭐ ⭐ ⭐</div>
+        <h2>Brilliant Work!</h2>
+        <p>You've completed the <strong>Optics</strong> lesson!<br>
+        You now know about reflection, refraction, lenses,<br>dispersion, the human eye, and TIR.</p>
+        <div style="display:flex;justify-content:center;gap:16px;margin:24px 0;flex-wrap:wrap">
+          <div style="background:#E0F7FA;border:2px solid #00B4D8;border-radius:14px;padding:12px 18px;font-weight:800;color:#005F73;font-size:.9rem">🪞 Reflection</div>
+          <div style="background:#EEF2FF;border:2px solid #4361EE;border-radius:14px;padding:12px 18px;font-weight:800;color:#3730A3;font-size:.9rem">🌊 Refraction</div>
+          <div style="background:#F5F3FF;border:2px solid #7209B7;border-radius:14px;padding:12px 18px;font-weight:800;color:#5B21B6;font-size:.9rem">🔬 Lenses</div>
+          <div style="background:#FFFBEB;border:2px solid #FFD60A;border-radius:14px;padding:12px 18px;font-weight:800;color:#78350F;font-size:.9rem">🌈 Dispersion</div>
+          <div style="background:#ECFDF5;border:2px solid #34D399;border-radius:14px;padding:12px 18px;font-weight:800;color:#064E3B;font-size:.9rem">💎 TIR</div>
+        </div>
+        <button class="restart-btn" onclick="window.location.href='../quiz/optics_quiz.html'">Take the Quiz →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <button class="nav-btn prev" id="prevBtn" onclick="navigate(-1)" disabled>← Previous</button>
+    <div class="dots" id="dotContainer"></div>
+    <button class="nav-btn next" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 10;
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pageBadge = document.getElementById('pageBadge');
+  const progressBar = document.getElementById('progressBar');
+  const dotContainer = document.getElementById('dotContainer');
+
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotContainer.appendChild(d);
+  }
+
+  function goTo(index) {
+    slides[current].classList.remove('active');
+    dotContainer.children[current].classList.remove('active');
+    current = Math.max(0, Math.min(TOTAL - 1, index));
+    slides[current].classList.add('active');
+    dotContainer.children[current].classList.add('active');
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === TOTAL - 1;
+    pageBadge.textContent = (current + 1) + ' / ' + TOTAL;
+    progressBar.style.width = ((current + 1) / TOTAL * 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  function checkAns(btn, correct) {
+    const opts = btn.closest('.quiz-opts');
+    opts.querySelectorAll('button').forEach(b => b.disabled = true);
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    if (!correct) {
+      opts.querySelectorAll('button').forEach(b => {
+        if (b.textContent.includes('3 × 10⁸')) b.classList.add('correct');
+      });
+    }
+  }
+</script>
+</body>
+</html>

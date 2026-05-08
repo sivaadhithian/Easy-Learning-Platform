@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>ELP</title>
+    <style>
+        body{
+            background-color: aliceblue;
+            display: flex;
+            justify-content: center;   
+            align-items: center;       
+            height: 100vh;
+            background-image: url("../images/logp.avif");
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        table{
+            text-align: center;
+        }
+
+        fieldset{
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 300px;
+            padding: 30px;
+            font-family: tahoma;
+            border-radius: 30px;
+            background-color: rgba(255, 255, 255, 0.609);
+            height: 50vh;
+            border: none;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.25);
+        }
+
+        legend{
+            font-size: 30px;
+            color: rgba(0, 0, 0, 0.875);
+        }
+
+        th{
+            padding: 10px;
+            text-align: center;
+        }
+
+        td{
+            text-align: center;
+        }
+
+        .box{
+            width: 400px;
+            height: 30px;
+            border-radius: 30px;
+            text-align: center;
+            color: black;
+            background-color: rgba(255, 255, 255, 0.844);
+            border: none;
+            outline: none;
+
+            /* Shadow */
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.25);
+
+            /* Animation */
+            transition: 0.3s;
+        }
+
+        .box:focus{
+            box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.4);
+            transform: scale(1.02);
+        }
+
+        .box.invalid{
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake{
+            0%,100%{ transform:translateX(0); }
+            20%    { transform:translateX(-6px); }
+            40%    { transform:translateX(6px); }
+            60%    { transform:translateX(-4px); }
+            80%    { transform:translateX(4px); }
+        }
+
+        .thh{
+            text-align: left;
+            color: rgba(0, 0, 0, 0.715);
+        }
+
+        .sub{
+            width: 200px;
+            height: 30px;
+            border-radius: 30px;
+            background-color: black;
+            transition: 0.8s;
+            color: azure;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .sub:hover{
+            width: 250px;
+            background-color: rgba(255, 255, 255, 0.141);
+            color: rgb(14, 11, 11);
+        }
+
+        .password-container{
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .toggle{
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 14px;
+            color: black;
+        }
+
+        .login{
+            font-size: 30px;
+            color: rgba(0, 0, 0, 0.715);
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* ── Toast ── */
+        #toast-container{
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .toast{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            border-radius: 50px;
+            font-family: tahoma;
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+            pointer-events: auto;
+            white-space: nowrap;
+            animation: slideDown 0.35s cubic-bezier(.175,.885,.32,1.275) forwards;
+        }
+
+        .toast.error{
+            background: rgba(255,235,235,0.93);
+            border: 1px solid rgba(220,38,38,0.22);
+            color: #991b1b;
+        }
+        .toast.success{
+            background: rgba(230,255,240,0.93);
+            border: 1px solid rgba(22,163,74,0.22);
+            color: #166534;
+        }
+        .toast.info{
+            background: rgba(235,240,255,0.93);
+            border: 1px solid rgba(99,102,241,0.22);
+            color: #3730a3;
+        }
+
+        .toast-icon{ font-size: 15px; flex-shrink: 0; }
+
+        .toast.hide{
+            animation: fadeUp 0.3s ease forwards;
+        }
+
+        @keyframes slideDown{
+            from{ opacity:0; transform:translateY(-16px) scale(0.95); }
+            to  { opacity:1; transform:translateY(0)     scale(1);    }
+        }
+        @keyframes fadeUp{
+            from{ opacity:1; transform:translateY(0)     scale(1);    }
+            to  { opacity:0; transform:translateY(-12px) scale(0.95); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<fieldset>
+    <form>
+        <table>
+            <tr><h1 class="login">Login</h1></tr>
+
+            <tr>
+                <th class="thh">Email</th>
+            </tr>
+
+            <tr>
+                <th>
+                    <input type="email" placeholder="Enter Email" class="box" id="email">
+                </th>
+            </tr>
+
+            <tr>
+                <th class="thh">Password</th>
+            </tr>
+
+            <tr>
+                <th>
+                    <div class="password-container">
+                        <input type="password" id="password" placeholder="Enter Password" class="box">
+                        <span class="toggle" onclick="togglePassword()">👁️‍🗨️</span>
+                    </div>
+                </th>
+            </tr>
+
+            <tr>
+                <th colspan="3" style="display:flex; justify-content:space-between;">
+                    <a href="../login/tnc.html"
+                       target="_blank"
+                       style="font-size:10px;color:black;text-decoration:none;">
+                       Terms&conditions
+                    </a>
+
+                    <a href="../login/forgotpass.html"
+                       style="font-size:10px;color:black;text-decoration:none;">
+                       Forgot-password
+                    </a>
+                </th>
+            </tr>
+
+            <tr>
+                <th class="thh" colspan="2">
+                    Agree T&C
+                    <input type="checkbox" class="check" id="agree">
+                </th>
+            </tr>
+
+            <tr>
+                <th>
+                    <button type="button" class="sub" onclick="handleLogin()">Login</button>
+                </th>
+            </tr>
+
+            <tr>
+                <th>
+                    <button class="sub" type="button" onclick="tonewuser()">New-registration</button>
+                </th>
+            </tr>
+
+        </table>
+    </form>
+</fieldset>
+
+<script>
+    /* ── Toast helper ── */
+    function showToast(message, type = "error", duration = 3500) {
+        const icons = { error: "⚠️", success: "✅", info: "ℹ️" };
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = "toast " + type;
+        toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add("hide");
+            toast.addEventListener("animationend", () => toast.remove());
+        }, duration);
+    }
+
+    /* ── Shake an invalid field ── */
+    function markInvalid(id) {
+        const el = document.getElementById(id);
+        el.classList.remove("invalid");
+        void el.offsetWidth;
+        el.classList.add("invalid");
+        el.addEventListener("input", () => el.classList.remove("invalid"), { once: true });
+    }
+
+    function togglePassword() {
+        const x = document.getElementById("password");
+        x.type = x.type === "password" ? "text" : "password";
+    }
+
+    /* ── Validation ── */
+    function validateForm() {
+        const email    = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const agree    = document.getElementById("agree").checked;
+
+        if (!email) {
+            showToast("Please enter your email address.");
+            markInvalid("email"); return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showToast("Enter a valid email address.");
+            markInvalid("email"); return false;
+        }
+        if (!password) {
+            showToast("Please enter your password.");
+            markInvalid("password"); return false;
+        }
+        if (password.length < 6) {
+            showToast("Password must be at least 6 characters.");
+            markInvalid("password"); return false;
+        }
+        if (!agree) {
+            showToast("Please agree to the Terms & Conditions.", "info");
+            return false;
+        }
+        return true;
+    }
+
+    function tonewuser() {
+        window.location.href = "../login/NewUserRegistration.html";
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+        authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
+        projectId: "easy-learning-platform-84bf5",
+        appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.handleLogin = function () {
+        if (!validateForm()) return;
+
+        const email    = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const ADMIN_EMAILS = ["sivaadhithian@gmail.com"];
+
+        signInWithEmailAndPassword(auth, email, password)
+            .then((userCredential) => {
+                showToast("Login successful! Redirecting…", "success", 2000);
+                setTimeout(() => {
+                    window.location.href = ADMIN_EMAILS.includes(userCredential.user.email)
+                        ? "../admin/admin_main.html"
+                        : "../home/main.html";
+                }, 1200);
+            })
+            .catch((error) => {
+                const code = error.code;
+                if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+                    showToast("No account found with this email.");
+                    markInvalid("email");
+                } else if (code === "auth/wrong-password") {
+                    showToast("Incorrect password. Please try again.");
+                    markInvalid("password");
+                } else if (code === "auth/too-many-requests") {
+                    showToast("Too many attempts. Please try again later.", "info");
+                } else if (code === "auth/invalid-email") {
+                    showToast("Invalid email format.");
+                    markInvalid("email");
+                } else {
+                    showToast(error.message);
+                }
+            });
+    };
+</script>
+
+</body>
+</html>

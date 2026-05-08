@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: rgba(255, 238, 238, 0.712);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .profile-wrapper {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* --- Header --- */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #013164, #1a6bb5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 42px;
+            margin: 0 auto 15px;
+            box-shadow: 0 8px 25px rgba(1, 49, 100, 0.35);
+            transition: transform 0.4s ease;
+        }
+
+        .avatar-circle:hover {
+            transform: scale(1.07);
+        }
+
+        .profile-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #013164;
+        }
+
+        .profile-header p.email-tag {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* --- Card --- */
+        .profile-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #013164;
+            margin-bottom: 16px;
+            border-left: 4px solid #013164;
+            padding-left: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-icon {
+            font-size: 22px;
+            width: 44px;
+            height: 44px;
+            background: rgba(1, 49, 100, 0.08);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .detail-text label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .detail-text span {
+            font-size: 15px;
+            font-weight: 500;
+            color: #222;
+        }
+
+        /* --- Loading / Error States --- */
+        #loading-msg {
+            text-align: center;
+            padding: 30px;
+            color: #555;
+            font-size: 15px;
+        }
+
+        #error-msg {
+            text-align: center;
+            padding: 20px;
+            color: crimson;
+            font-size: 14px;
+            display: none;
+        }
+        .logout-btn {
+            display: block;
+            width: 100%;
+            margin-top: 24px;
+            padding: 13px;
+            border-radius: 30px;
+            border: none;
+            background: #013164;
+            color: white;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.8s ease;
+        }
+
+        .logout-btn:hover {
+            background: #000;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="profile-wrapper">
+
+    <div id="loading-msg">⏳ Loading your profile...</div>
+    <div id="error-msg">⚠️ Could not load profile. Please login again.</div>
+
+    <div id="profile-content" style="display:none;">
+
+        <div class="profile-header">
+            <div class="avatar-circle">🎓</div>
+            <h1 id="display-name">--</h1>
+            <p class="email-tag" id="display-email">--</p>
+        </div>
+
+        <div class="profile-card">
+            <div class="section-title">Account Details</div>
+
+            <div class="detail-row">
+                <div class="detail-icon">👤</div>
+                <div class="detail-text">
+                    <label>Full Name</label>
+                    <span id="detail-name">--</span>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-icon">📧</div>
+                <div class="detail-text">
+                    <label>Email Address</label>
+                    <span id="detail-email">--</span>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-icon">🎂</div>
+                <div class="detail-text">
+                    <label>Date of Birth</label>
+                    <span id="detail-dob">--</span>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-icon">📅</div>
+                <div class="detail-text">
+                    <label>Member Since</label>
+                    <span id="detail-joined">--</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+        authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
+        projectId: "easy-learning-platform-84bf5",
+        storageBucket: "easy-learning-platform-84bf5.firebasestorage.app",
+        messagingSenderId: "255034087246",
+        appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            try {
+                const docRef = doc(db, "users", user.uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+
+                    // Format DOB
+                    let dob = data.dob ? data.dob : "Not provided";
+                    if (dob && dob !== "Not provided") {
+                        const dobDate = new Date(dob);
+                        dob = dobDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+                    }
+
+                    // Format Joined Date
+                    let joined = "Unknown";
+                    if (data.createdAt) {
+                        const joinedDate = new Date(data.createdAt);
+                        joined = joinedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+                    }
+
+                    // Fill in all fields
+                    document.getElementById("display-name").textContent = data.name || "User";
+                    document.getElementById("display-email").textContent = data.email || user.email;
+                    document.getElementById("detail-name").textContent = data.name || "--";
+                    document.getElementById("detail-email").textContent = data.email || user.email;
+                    document.getElementById("detail-dob").textContent = dob;
+                    document.getElementById("detail-joined").textContent = joined;
+
+                    // Show profile
+                    document.getElementById("loading-msg").style.display = "none";
+                    document.getElementById("profile-content").style.display = "block";
+
+                } else {
+                    showError("No user data found in database.");
+                }
+            } catch (error) {
+                showError("Error: " + error.message);
+            }
+        } else {
+            // Not logged in — redirect to login
+            window.top.location.href = "login.html";
+        }
+    });
+
+    function showError(msg) {
+        document.getElementById("loading-msg").style.display = "none";
+        const err = document.getElementById("error-msg");
+        err.textContent = "⚠️ " + msg;
+        err.style.display = "block";
+    }
+</script>
+
+</body>
+</html>

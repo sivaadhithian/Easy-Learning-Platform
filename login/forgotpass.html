@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Forgot Password</title>
+
+    <style>
+        body{
+            margin: 0;
+            font-family: tahoma;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: url("../images/forgotpass.jpg");
+        }
+
+        .container{
+            width: 320px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.662);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2{
+            margin-bottom: 20px;
+        }
+
+        input{
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        button{
+            width: 150px;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            background: rgb(237, 202, 0);
+            color: rgb(0, 0, 0);
+            cursor: pointer;
+            transition: 0.9s;
+        }
+
+        button:hover{
+            width: 200px;
+            background: gray;
+            color: aliceblue;
+        }
+
+        .link{
+            display: block;
+            margin-top: 15px;
+            font-size: 12px;
+            text-decoration: none;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Forgot Password</h2>
+
+    <form onsubmit="resetPassword(event)">
+        <input type="email" id="resetEmail" placeholder="Enter Email" required>
+
+        <button type="submit">Reset</button>
+    </form>
+
+    <a href="login.html" class="link">Back to Login</a>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+        authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
+        projectId: "easy-learning-platform-84bf5",
+        appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.resetPassword = async function(e) {
+        e.preventDefault();
+        const email = document.getElementById("resetEmail").value.trim();
+
+        try {
+            await sendPasswordResetEmail(auth, email);
+            alert("📧 Password reset link sent to " + email + "!\nPlease check your inbox.");
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+</script>
+
+</body>
+</html>

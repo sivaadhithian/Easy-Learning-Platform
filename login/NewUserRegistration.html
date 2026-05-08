@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — EasyLearn</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a12;
+            --surface: #12121e;
+            --surface2: #1a1a2e;
+            --border: rgba(255,255,255,0.08);
+            --border-focus: rgba(120, 80, 255, 0.6);
+            --accent: #7850ff;
+            --accent2: #c084fc;
+            --accent-glow: rgba(120, 80, 255, 0.25);
+            --text: #f0f0f8;
+            --text-muted: #7878a0;
+            --text-label: #a0a0c0;
+            --error: #ff5f6d;
+            --success: #43e97b;
+            --radius: 14px;
+            --input-height: 48px;
+        }
+
+        html, body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        /* Ambient background orbs */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 80% 10%, rgba(120,80,255,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 10% 80%, rgba(192,132,252,0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        /* ── LOGO (matches feedback form style) ── */
+        .brand-badge {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 22px;
+            animation: fadeDown 0.6s ease both;
+        }
+
+        .elp {
+            width: 150px;
+            height: auto;
+            display: block;
+        }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 36px;
+            animation: fadeUp 0.6s ease 0.1s both;
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.03),
+                0 24px 60px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .card-header {
+            margin-bottom: 32px;
+        }
+
+        .card-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 26px;
+            color: var(--text);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: var(--surface2);
+            border-radius: 10px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Form fields */
+        .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .field:nth-child(1) { animation-delay: 0.15s; }
+        .field:nth-child(2) { animation-delay: 0.2s; }
+        .field:nth-child(3) { animation-delay: 0.25s; }
+        .field:nth-child(4) { animation-delay: 0.3s; }
+        .field:nth-child(5) { animation-delay: 0.35s; }
+
+        .field-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-label);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .field-input {
+            width: 100%;
+            height: var(--input-height);
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14.5px;
+            font-weight: 400;
+            padding: 0 14px 0 42px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .field-input::placeholder {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .field-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #1e1e32;
+        }
+
+        .input-wrap:focus-within .input-icon {
+            color: var(--accent2);
+        }
+
+        .field-input[type="date"] {
+            color-scheme: dark;
+        }
+
+        /* Password visibility toggle */
+        .toggle-password {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+
+        .toggle-password:hover { color: var(--accent2); }
+        .toggle-password svg { width: 16px; height: 16px; }
+
+        /* Password strength */
+        .strength-bar {
+            display: flex;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .strength-segment {
+            flex: 1;
+            height: 3px;
+            border-radius: 10px;
+            background: var(--border);
+            transition: background 0.3s ease;
+        }
+
+        .strength-segment.weak   { background: var(--error); }
+        .strength-segment.medium { background: #f59e0b; }
+        .strength-segment.strong { background: var(--success); }
+
+        .strength-text {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Field validation state */
+        .field-input.valid   { border-color: rgba(67, 233, 123, 0.4); }
+        .field-input.invalid { border-color: rgba(255, 95, 109, 0.5); }
+
+        .field-error {
+            font-size: 12px;
+            color: var(--error);
+            display: none;
+            animation: shake 0.3s ease;
+        }
+
+        .field-error.visible { display: block; }
+
+        /* Checkbox / T&C */
+        .tnc-wrap {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+            animation: fadeUp 0.5s ease 0.4s both;
+        }
+
+        .tnc-wrap:hover { border-color: var(--border-focus); }
+
+        .tnc-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border: 1.5px solid var(--border-focus);
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s ease;
+            margin-top: 1px;
+        }
+
+        .tnc-checkbox:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .tnc-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 6px;
+            height: 10px;
+            border: 2px solid white;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+        }
+
+        .tnc-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .tnc-label a {
+            color: var(--accent2);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .tnc-label a:hover { text-decoration: underline; }
+
+        /* Submit button */
+        .btn-register {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+            letter-spacing: 0.2px;
+            animation: fadeUp 0.5s ease 0.45s both;
+            box-shadow: 0 8px 24px rgba(120, 80, 255, 0.35);
+        }
+
+        .btn-register::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(120, 80, 255, 0.45);
+        }
+
+        .btn-register:hover::before { opacity: 1; }
+        .btn-register:active { transform: scale(0.98); }
+
+        .btn-register.loading {
+            opacity: 0.8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-register .btn-text { transition: opacity 0.2s ease; }
+
+        .btn-register .spinner {
+            display: none;
+            position: absolute;
+            inset: 0;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-register.loading .btn-text { opacity: 0; }
+        .btn-register.loading .spinner  { display: flex; }
+
+        .spinner-ring {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        /* Login link */
+        .divider {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 20px;
+            animation: fadeUp 0.5s ease 0.5s both;
+        }
+
+        .divider a {
+            color: var(--accent2);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .divider a:hover { text-decoration: underline; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 13.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            white-space: nowrap;
+        }
+
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.success { border-color: rgba(67, 233, 123, 0.4); }
+        .toast.error   { border-color: rgba(255, 95, 109, 0.4); }
+
+        .toast-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%; flex-shrink: 0;
+        }
+        .toast.success .toast-dot { background: var(--success); }
+        .toast.error   .toast-dot { background: var(--error); }
+
+        /* Animations */
+        @keyframes fadeUp   { from { opacity:0; transform:translateY(16px);  } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeDown { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes spin     { to   { transform: rotate(360deg); } }
+        @keyframes shake    {
+            0%,100% { transform:translateX(0);  }
+            20%,60% { transform:translateX(-4px); }
+            40%,80% { transform:translateX(4px);  }
+        }
+
+        @media (max-width: 520px) {
+            .card { padding: 28px 22px; border-radius: 20px; }
+            .card-title { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- ── LOGO (same style as feedback form) ── -->
+        <div class="brand-badge">
+            <img class="elp"
+                 src="/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/logo2.png"
+                 alt="EasyLearn Logo">
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">Create your account</h1>
+                <p class="card-subtitle">Join thousands of learners today — it's free.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="form-grid">
+
+                <!-- Full Name -->
+                <div class="field">
+                    <label class="field-label" for="name">Full Name</label>
+                    <div class="input-wrap">
+                        <input type="text" id="name" class="field-input"
+                               placeholder="name"
+                               autocomplete="name" oninput="updateProgress()">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <span class="field-error" id="name-error">Please enter your full name.</span>
+                </div>
+
+                <!-- Email -->
+                <div class="field">
+                    <label class="field-label" for="email">Email Address</label>
+                    <div class="input-wrap">
+                        <input type="email" id="email" class="field-input"
+                               placeholder="you@example.com"
+                               autocomplete="email" oninput="updateProgress()">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <span class="field-error" id="email-error">Please enter a valid email address.</span>
+                </div>
+
+                <!-- Date of Birth -->
+                <div class="field">
+                    <label class="field-label" for="dob">Date of Birth</label>
+                    <div class="input-wrap">
+                        <input type="date" id="dob" class="field-input" oninput="updateProgress()">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8"  x2="8"  y1="2" y2="6"/>
+                                <line x1="3"  x2="21" y1="10" y2="10"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field">
+                    <label class="field-label" for="password">Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="password" class="field-input"
+                               placeholder="Min. 10 characters"
+                               autocomplete="new-password"
+                               oninput="checkStrength(); updateProgress()">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        <button type="button" class="toggle-password"
+                                onclick="togglePassword('password', this)" tabindex="-1">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-segment" id="s1"></div>
+                        <div class="strength-segment" id="s2"></div>
+                        <div class="strength-segment" id="s3"></div>
+                        <div class="strength-segment" id="s4"></div>
+                    </div>
+                    <span class="strength-text" id="strength-text">Enter a password to see strength</span>
+                    <span class="field-error" id="password-error">Password must be at least 10 characters.</span>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="field">
+                    <label class="field-label" for="confirmPassword">Confirm Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="confirmPassword" class="field-input"
+                               placeholder="Re-enter password"
+                               autocomplete="new-password" oninput="updateProgress()">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </span>
+                        <button type="button" class="toggle-password"
+                                onclick="togglePassword('confirmPassword', this)" tabindex="-1">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="field-error" id="confirm-error">Passwords do not match.</span>
+                </div>
+
+            </div>
+
+            <!-- Terms & Conditions -->
+            <label class="tnc-wrap" style="margin-top:24px;">
+                <input type="checkbox" id="tnc" class="tnc-checkbox" onchange="updateProgress()">
+                <span class="tnc-label">
+                    I have read and agree to the
+                    <a href="../login/tnc.html" target="_blank">Terms of Service</a> and
+                    <a href="../login/tnc.html" target="_blank">Privacy Policy</a>.
+                </span>
+            </label>
+
+            <!-- Submit -->
+            <button class="btn-register" id="registerBtn"
+                    type="button" onclick="handleRegister()" style="margin-top:24px;">
+                <span class="btn-text">Create Account</span>
+                <span class="spinner"><span class="spinner-ring"></span></span>
+            </button>
+
+            <p class="divider" style="margin-top:20px;">
+                Already have an account?
+                <a href="../login/login.html">Sign in</a>
+            </p>
+        </div>
+
+    </div><!-- /page-wrapper -->
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-dot"></span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- ── Firebase (module) ── -->
+    <script type="module">
+        import { initializeApp }                        from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc }            from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey:            "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+            authDomain:        "easy-learning-platform-84bf5.firebaseapp.com",
+            projectId:         "easy-learning-platform-84bf5",
+            storageBucket:     "easy-learning-platform-84bf5.firebasestorage.app",
+            messagingSenderId: "255034087246",
+            appId:             "1:255034087246:web:4c0c46a4ec096b4c75701f"
+        };
+
+        const app  = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db   = getFirestore(app);
+
+        window.handleRegister = async function () {
+            const name            = document.getElementById("name").value.trim();
+            const email           = document.getElementById("email").value.trim();
+            const dob             = document.getElementById("dob").value;
+            const password        = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const tnc             = document.getElementById("tnc").checked;
+
+            let valid = true;
+
+            // Reset all errors
+            document.querySelectorAll('.field-error').forEach(e => e.classList.remove('visible'));
+            document.querySelectorAll('.field-input').forEach(i => i.classList.remove('valid', 'invalid'));
+
+            if (!name) {
+                showError("name-error", "name"); valid = false;
+            } else {
+                document.getElementById("name").classList.add('valid');
+            }
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showError("email-error", "email"); valid = false;
+            } else {
+                document.getElementById("email").classList.add('valid');
+            }
+
+            if (password.length < 10) {
+                showError("password-error", "password"); valid = false;
+            } else {
+                document.getElementById("password").classList.add('valid');
+            }
+
+            if (password !== confirmPassword) {
+                showError("confirm-error", "confirmPassword"); valid = false;
+            } else if (confirmPassword.length >= 10) {
+                document.getElementById("confirmPassword").classList.add('valid');
+            }
+
+            if (!tnc) {
+                showToast("Please agree to the Terms & Conditions.", "error");
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            const btn = document.getElementById("registerBtn");
+            btn.classList.add("loading");
+            btn.disabled = true;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                await setDoc(doc(db, "users", user.uid), {
+                    name,
+                    email,
+                    dob,
+                    createdAt: new Date().toISOString()
+                });
+
+                showToast("🎉 Account created successfully!", "success");
+                setTimeout(() => {
+                    window.location.href = "../login/login.html";
+                }, 1500);
+
+            } catch (error) {
+                let msg = error.message;
+                if (error.code === "auth/email-already-in-use") msg = "This email is already registered.";
+                if (error.code === "auth/weak-password")        msg = "Password is too weak.";
+                showToast(msg, "error");
+                btn.classList.remove("loading");
+                btn.disabled = false;
+            }
+        };
+
+        function showError(errorId, inputId) {
+            document.getElementById(errorId).classList.add('visible');
+            document.getElementById(inputId).classList.add('invalid');
+        }
+    </script>
+
+    <!-- ── Non-module helpers ── -->
+    <script>
+        function togglePassword(id, btn) {
+            const input    = document.getElementById(id);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML  = isHidden
+                ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8
+                                 a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1
+                                 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07
+                                 a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                   </svg>`
+                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                   </svg>`;
+        }
+
+        function checkStrength() {
+            const pw   = document.getElementById('password').value;
+            const segs = ['s1','s2','s3','s4'].map(id => document.getElementById(id));
+            const txt  = document.getElementById('strength-text');
+
+            segs.forEach(s => s.className = 'strength-segment');
+
+            if (!pw) { txt.textContent = 'Enter a password to see strength'; return; }
+
+            let score = 0;
+            if (pw.length >= 10)            score++;
+            if (/[A-Z]/.test(pw))           score++;
+            if (/[0-9]/.test(pw))           score++;
+            if (/[!@#$%^&*]/.test(pw))      score++;
+
+            const levels = ['weak','weak','medium','strong'];
+            const labels = ['Too weak','Weak','Good','Strong'];
+            const cls    = levels[score - 1] || 'weak';
+
+            for (let i = 0; i < score; i++) segs[i].classList.add(cls);
+
+            txt.textContent  = labels[score - 1] || '';
+            txt.style.color  = cls === 'weak'   ? 'var(--error)'
+                             : cls === 'medium' ? '#f59e0b'
+                             :                    'var(--success)';
+        }
+
+        function updateProgress() {
+            const fields = ['name','email','dob','password','confirmPassword'];
+            const tnc    = document.getElementById('tnc').checked;
+            let filled   = fields.filter(id => document.getElementById(id).value.trim()).length;
+            if (tnc) filled++;
+            const pct = Math.round((filled / (fields.length + 1)) * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        let toastTimer;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.className = `toast ${type} show`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        window.showToast = showToast;
+    </script>
+
+</body>
+</html>

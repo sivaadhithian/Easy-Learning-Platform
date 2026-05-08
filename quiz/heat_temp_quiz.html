@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Template</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 16px 50px;
+            background-image: url("../quiz/quiz_images/pexels-photo-7130474.webp");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .quiz-wrapper { width: 100%; max-width: 700px; }
+
+        /* ── Header ── */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 24px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .subject-badge {
+            display: inline-block;
+            background: rgba(1,49,100,0.1);
+            color: #013164;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-header h1 { font-size: 26px; font-weight: 700; color: #0d1b2a; }
+        .quiz-header p  { font-size: 13px; color: #7a8a9a; margin-top: 6px; }
+
+        /* ── Progress ── */
+        .progress-wrap {
+            background: rgba(0,0,0,0.08);
+            border-radius: 30px;
+            height: 6px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #013164;
+            border-radius: 30px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* ── Question Card ── */
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 26px 22px 20px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+            margin-bottom: 16px;
+            animation: fadeUp 0.4s ease both;
+        }
+
+        .q-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .q-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: #013164;
+            background: rgba(1,49,100,0.08);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .q-points { font-size: 12px; color: #aaa; font-weight: 500; }
+
+        .q-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0d1b2a;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        /* ── Clickable Option Cards ── */
+        .options { display: flex; flex-direction: column; gap: 10px; }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid rgba(0,0,0,0.07);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f9f9f9;
+            user-select: none;
+        }
+
+        .option:hover {
+            border-color: #013164;
+            background: rgba(1,49,100,0.04);
+            transform: translateX(5px);
+        }
+
+        .option-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #555;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-text { font-size: 14px; font-weight: 500; color: #2d3a4a; line-height: 1.4; }
+
+        /* Selected */
+        .option.selected { border-color: #013164; background: rgba(1,49,100,0.07); transform: translateX(5px); }
+        .option.selected .option-letter { background: #013164; color: white; }
+
+        /* Correct */
+        .option.correct { border-color: #1d9e75; background: rgba(29,158,117,0.08); transform: none; cursor: default; }
+        .option.correct .option-letter { background: #1d9e75; color: white; }
+        .option.correct .option-text { color: #0f6e56; font-weight: 600; }
+
+        /* Wrong */
+        .option.wrong { border-color: #e24b4a; background: rgba(226,75,74,0.08); transform: none; cursor: default; }
+        .option.wrong .option-letter { background: #e24b4a; color: white; }
+        .option.wrong .option-text { color: #a32d2d; }
+
+        .option.disabled { pointer-events: none; }
+
+        /* ── Submit ── */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            border-radius: 14px;
+            border: none;
+            background: #013164;
+            color: white;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover { background: #001f3f; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(1,49,100,0.3); }
+        .btn-submit:disabled { background: #bbb; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── Result ── */
+        .result-panel {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+            animation: fadeUp 0.5s ease both;
+            margin-top: 16px;
+        }
+
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #013164, #1a6bb5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 24px rgba(1,49,100,0.3);
+        }
+
+        .score-circle .big-score { font-size: 32px; font-weight: 700; color: white; line-height: 1; }
+        .score-circle .out-of   { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 3px; }
+        .result-panel h2 { font-size: 22px; font-weight: 700; color: #0d1b2a; margin-bottom: 8px; }
+        .result-panel p  { font-size: 14px; color: #7a8a9a; margin-bottom: 22px; }
+
+        .btn-retry {
+            padding: 12px 36px;
+            border-radius: 30px;
+            border: 2px solid #013164;
+            background: transparent;
+            color: #013164;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-retry:hover { background: #013164; color: white; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper">
+
+    <!-- ════════════════════════════════════
+         EDIT: Change subject name & quiz title
+    ════════════════════════════════════ -->
+    <div class="quiz-header">
+        <div class="subject-badge">PHYSICS</div>
+        <h1>Heat And Temperature</h1>
+        <p>10 Questions &nbsp;·&nbsp; Tap an option to select your answer</p>
+    </div>
+
+    <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div id="quizForm">
+
+    <!-- Q1 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 1</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">What is the SI unit of temperature?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Meter</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Kilogram</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">Kelvin</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Joule</span></div>
+        </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 2</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Which instrument is used to measure temperature?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Barometer</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">Thermometer</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Speedometer</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Hygrometer</span></div>
+        </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 3</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Heat always flows from:</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Cold object to hot object</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">Hot object to cold object</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Equal temperature objects</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Any direction</span></div>
+        </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 4</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Which of the following is a good conductor of heat?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Wood</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Plastic</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">Iron</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Rubber</span></div>
+        </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 5</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Which material is a poor conductor of heat?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Copper</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Aluminium</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Steel</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">D</div><span class="option-text">Wool</span></div>
+        </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 6</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">What happens to most substances when heated?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">They shrink</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">They expand</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">They disappear</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">They become lighter</span></div>
+        </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 7</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Which of the following gives us heat naturally?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Moon</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">Sun</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Stars on Earth</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Windmill</span></div>
+        </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 8</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Normal human body temperature is approximately:</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">25°C</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">B</div><span class="option-text">37°C</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">50°C</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">100°C</span></div>
+        </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 9</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Which of these is the best insulator?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Iron</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Copper</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">C</div><span class="option-text">Air</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">D</div><span class="option-text">Aluminium</span></div>
+        </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question-card">
+        <div class="q-meta"><span class="q-number">Question 10</span><span class="q-points">1 pt</span></div>
+        <div class="q-text">Heat can transfer by:</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">A</div><span class="option-text">Conduction</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">B</div><span class="option-text">Convection</span></div>
+            <div class="option" onclick="selectOption(this)"><div class="option-letter">C</div><span class="option-text">Radiation</span></div>
+            <div class="option" onclick="selectOption(this)" data-correct="true"><div class="option-letter">D</div><span class="option-text">All of the above</span></div>
+        </div>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">Submit Quiz</button>
+
+</div>
+
+    <!-- Result Panel -->
+    <div class="result-panel" id="resultPanel">
+        <div class="score-circle">
+            <span class="big-score" id="scoreNum">0</span>
+            <span class="out-of">out of 10</span>
+        </div>
+        <h2 id="resultTitle">Well done!</h2>
+        <p id="resultMsg">Scroll up to review your answers.</p>
+        <button class="btn-retry" onclick="retryQuiz()">Try Again</button>
+    </div>
+
+</div>
+
+<script>
+    function selectOption(el) {
+        const group = el.closest('.options');
+        group.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const total = document.querySelectorAll('.options').length;
+        const answered = document.querySelectorAll('.question-card').length;
+        let count = 0;
+        document.querySelectorAll('.options').forEach(g => {
+            if (g.querySelector('.option.selected')) count++;
+        });
+        document.getElementById('progressBar').style.width = (count / total * 100) + '%';
+    }
+
+    function submitQuiz() {
+        const groups = document.querySelectorAll('.options');
+        let score = 0;
+        let allAnswered = true;
+
+        groups.forEach(group => {
+            const selected = group.querySelector('.option.selected');
+            if (!selected) { allAnswered = false; return; }
+
+            group.querySelectorAll('.option').forEach(o => {
+                o.classList.add('disabled');
+                o.removeAttribute('onclick');
+                if (o.hasAttribute('data-correct')) o.classList.add('correct');
+            });
+
+            if (selected.hasAttribute('data-correct')) {
+                score++;
+            } else {
+                selected.classList.add('wrong');
+            }
+        });
+
+        if (!allAnswered) {
+            alert('⚠️ Please answer all 10 questions before submitting.');
+            groups.forEach(group => {
+                if (!group.querySelector('.option.selected')) {
+                    group.querySelectorAll('.option').forEach(o => {
+                        o.classList.remove('disabled');
+                        o.setAttribute('onclick', 'selectOption(this)');
+                    });
+                }
+            });
+            return;
+        }
+
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('scoreNum').textContent = score;
+
+        const pct = score / 10 * 100;
+        let title, msg;
+        if (pct === 100)    { title = '🏆 Perfect Score!';  msg = 'Outstanding! You got everything right.'; }
+        else if (pct >= 70) { title = '🎉 Great Job!';       msg = 'Well done! Scroll up to review your answers.'; }
+        else if (pct >= 40) { title = '📖 Keep Practicing!'; msg = 'Good effort. Review and try again.'; }
+        else                { title = "💪 Don't Give Up!";   msg = "Keep studying — you'll improve next time!"; }
+
+        document.getElementById('resultTitle').textContent = title;
+        document.getElementById('resultMsg').textContent = msg;
+        document.getElementById('resultPanel').style.display = 'block';
+        document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function retryQuiz() {
+        document.querySelectorAll('.option').forEach(o => {
+            o.classList.remove('selected', 'correct', 'wrong', 'disabled');
+            o.setAttribute('onclick', 'selectOption(this)');
+        });
+        document.getElementById('progressBar').style.width = '0%';
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('resultPanel').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress — ELP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #eef2ff;
+            --card:     #ffffff;
+            --border:   rgba(1,49,100,0.10);
+            --accent:   #013164;
+            --accent2:  #1a6bb5;
+            --green:    #059669;
+            --green-bg: #ecfdf5;
+            --red:      #dc2626;
+            --red-bg:   #fef2f2;
+            --yellow:   #d97706;
+            --yellow-bg:#fffbeb;
+            --purple:   #7c3aed;
+            --purple-bg:#f5f3ff;
+            --text:     #0f172a;
+            --muted:    #64748b;
+            --font:     'Sora', sans-serif;
+            --mono:     'JetBrains Mono', monospace;
+            --shadow:   0 4px 20px rgba(1,49,100,0.09);
+            --shadow-lg:0 12px 36px rgba(1,49,100,0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 28px 24px 56px;
+        }
+
+        /* ── Auth gate ── */
+        #authGate {
+            position: fixed; inset: 0;
+            background: var(--bg);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 999; gap: 14px;
+        }
+        .spinner {
+            width: 38px; height: 38px;
+            border: 3px solid rgba(1,49,100,0.15);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #mainApp { display: none; }
+
+        /* ── Page head ── */
+        .page-head { margin-bottom: 24px; }
+        .page-head h1 {
+            font-size: 26px; font-weight: 800;
+            color: var(--accent); letter-spacing: -0.5px;
+        }
+        .page-head p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+        /* ── Section label ── */
+        .sec-label {
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 12px;
+            font-family: var(--mono);
+        }
+
+        /* ══════════════════════════════════
+           STREAK HERO CARD
+        ══════════════════════════════════ */
+        .streak-hero {
+            background: linear-gradient(135deg, var(--accent) 0%, #1a4a8a 100%);
+            border-radius: 22px;
+            padding: 26px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(1,49,100,0.28);
+            position: relative;
+            overflow: hidden;
+        }
+        .streak-hero::before {
+            content: '🔥';
+            position: absolute;
+            right: 24px; top: 50%; transform: translateY(-50%);
+            font-size: 80px; opacity: 0.12;
+            line-height: 1;
+        }
+
+        .sh-row { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+
+        .sh-main {
+            flex: 0 0 auto;
+        }
+        .sh-label {
+            font-size: 11px; font-family: var(--mono);
+            color: rgba(255,255,255,0.6); font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .sh-count {
+            font-size: 64px; font-weight: 800; color: white;
+            font-family: var(--mono); line-height: 1;
+        }
+        .sh-unit {
+            font-size: 18px; color: rgba(255,255,255,0.8);
+            font-weight: 600; margin-top: 2px;
+        }
+
+        .sh-stats {
+            display: flex; gap: 16px; flex-wrap: wrap;
+            align-items: flex-start; padding-top: 8px;
+        }
+        .sh-stat {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 14px;
+            padding: 12px 18px;
+            text-align: center; min-width: 90px;
+        }
+        .sh-stat-val {
+            font-size: 22px; font-weight: 800;
+            color: white; font-family: var(--mono); line-height: 1;
+        }
+        .sh-stat-lbl {
+            font-size: 10px; color: rgba(255,255,255,0.65);
+            font-weight: 600; margin-top: 4px;
+        }
+
+        /* Calendar dots for last 7 days */
+        .sh-calendar {
+            width: 100%;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sh-cal-label {
+            font-size: 10px; color: rgba(255,255,255,0.5);
+            font-family: var(--mono); font-weight: 600;
+            white-space: nowrap;
+        }
+        .cal-dots { display: flex; gap: 6px; }
+        .cal-dot {
+            width: 28px; height: 28px; border-radius: 8px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 9px; gap: 2px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .cal-dot.active { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.4); }
+        .cal-dot.inactive { background: rgba(255,255,255,0.07); }
+        .cal-dot .cd-icon { font-size: 12px; line-height: 1; }
+        .cal-dot .cd-day  { font-size: 8px; color: rgba(255,255,255,0.5); font-family: var(--mono); }
+
+        /* ══════════════════════════════════
+           OVERVIEW STAT CARDS
+        ══════════════════════════════════ */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px,1fr));
+            gap: 12px; margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+        }
+        .sc-icon { font-size: 22px; margin-bottom: 8px; }
+        .sc-val  {
+            font-size: 26px; font-weight: 800;
+            color: var(--accent); font-family: var(--mono); line-height: 1;
+        }
+        .sc-lbl  { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 4px; }
+
+        /* ══════════════════════════════════
+           OVERALL PROGRESS BAR
+        ══════════════════════════════════ */
+        .overall-bar-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+        }
+        .ob-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .ob-title { font-size: 14px; font-weight: 700; color: var(--text); }
+        .ob-pct   { font-size: 20px; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+        .ob-outer { height: 14px; background: #dde4f0; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+        .ob-inner {
+            height: 100%; border-radius: 99px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .ob-ticks { display: flex; justify-content: space-between; }
+        .ob-tick  { font-size: 10px; font-family: var(--mono); color: var(--muted); font-weight: 600; }
+
+        /* ══════════════════════════════════
+           TOPIC ROWS
+        ══════════════════════════════════ */
+        .topics-section { margin-bottom: 32px; }
+
+        .topic-rows { display: flex; flex-direction: column; gap: 10px; }
+
+        .topic-row {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .topic-row.done { border-color: rgba(5,150,105,0.25); }
+
+        .tr-top {
+            display: flex; align-items: center;
+            gap: 12px; margin-bottom: 0;
+        }
+        .tr-icon {
+            width: 40px; height: 40px; border-radius: 11px;
+            background: var(--bg); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+        }
+        .tr-info { flex: 1; min-width: 0; }
+        .tr-name { font-size: 14px; font-weight: 700; color: var(--text); }
+        .tr-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+        .tr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+        .tr-badge {
+            font-size: 10px; font-weight: 700; font-family: var(--mono);
+            padding: 3px 10px; border-radius: 20px;
+        }
+        .b-new    { background: rgba(1,49,100,0.08);  color: var(--accent2); }
+        .b-pass   { background: var(--green-bg); color: var(--green); }
+        .b-retry  { background: var(--yellow-bg); color: var(--yellow); }
+        .tr-score { font-size: 13px; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+
+        /* Expandable detail */
+        .tr-detail {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            animation: fadeIn 0.25s ease;
+        }
+        .topic-row.open .tr-detail { display: block; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+        .tr-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .tr-bar-outer { flex: 1; height: 8px; background: #dde4f0; border-radius: 99px; overflow: hidden; }
+        .tr-bar-inner { height: 100%; border-radius: 99px; transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1); }
+        .bar-green  { background: linear-gradient(90deg, var(--green), #34d399); }
+        .bar-yellow { background: linear-gradient(90deg, var(--yellow), #fbbf24); }
+        .bar-red    { background: linear-gradient(90deg, var(--red), #f87171); }
+        .tr-bar-pct { font-size: 12px; font-weight: 800; font-family: var(--mono); color: var(--accent); }
+
+        .tr-detail-grid {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 8px;
+        }
+        .td-cell {
+            background: var(--bg); border-radius: 10px;
+            padding: 10px; text-align: center;
+        }
+        .td-val { font-size: 16px; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+        .td-lbl { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+        .tr-date-row {
+            margin-top: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .tr-date { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+        .go-quiz-btn {
+            font-size: 11px; font-weight: 700;
+            background: var(--accent); color: white;
+            border: none; padding: 6px 14px;
+            border-radius: 20px; cursor: pointer;
+            font-family: var(--font); transition: all 0.2s;
+        }
+        .go-quiz-btn:hover { background: var(--accent2); }
+
+        /* not-started row detail */
+        .tr-not-started {
+            text-align: center; padding: 10px;
+            font-size: 13px; color: var(--muted);
+        }
+
+        /* ══════════════════════════════════
+           CHALLENGE HISTORY
+        ══════════════════════════════════ */
+        .challenge-section { margin-bottom: 32px; }
+
+        .ch-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .ch-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 13px 16px;
+            display: flex; align-items: center; gap: 14px;
+            box-shadow: var(--shadow);
+        }
+        .ch-icon { font-size: 20px; flex-shrink: 0; }
+        .ch-info { flex: 1; }
+        .ch-date { font-size: 12px; font-weight: 700; color: var(--text); }
+        .ch-topic { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+        .ch-right { text-align: right; flex-shrink: 0; }
+        .ch-score { font-size: 16px; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+        .ch-pct   { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+        .no-history {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 30px;
+            text-align: center; color: var(--muted);
+            box-shadow: var(--shadow);
+        }
+        .no-history .nh-icon { font-size: 32px; margin-bottom: 8px; }
+        .no-history p { font-size: 13px; }
+
+        @media (max-width:550px) {
+            body { padding: 16px 12px 48px; }
+            .stat-grid { grid-template-columns: repeat(2,1fr); }
+            .sh-stats { gap: 10px; }
+            .sh-count { font-size: 48px; }
+            .tr-detail-grid { grid-template-columns: repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="authGate">
+    <div class="spinner"></div>
+    <p style="color:var(--muted);font-size:12px;font-family:var(--font);margin-top:8px;">Loading your progress…</p>
+</div>
+
+<div id="mainApp">
+    <div class="page-head">
+        <h1>My Progress</h1>
+        <p id="pageSub">Track your quiz scores, streaks and challenge history</p>
+    </div>
+
+    <!-- ── STREAK HERO ── -->
+    <div class="streak-hero">
+        <div class="sh-row">
+            <div class="sh-main">
+                <div class="sh-label">🔥 Current Streak</div>
+                <div class="sh-count" id="shCount">0</div>
+                <div class="sh-unit">days</div>
+            </div>
+            <div class="sh-stats">
+                <div class="sh-stat">
+                    <div class="sh-stat-val" id="shLongest">0</div>
+                    <div class="sh-stat-lbl">Longest Streak</div>
+                </div>
+                <div class="sh-stat">
+                    <div class="sh-stat-val" id="shChallenges">0</div>
+                    <div class="sh-stat-lbl">Challenges Done</div>
+                </div>
+                <div class="sh-stat">
+                    <div class="sh-stat-val" id="shAccuracy">—</div>
+                    <div class="sh-stat-lbl">Challenge Accuracy</div>
+                </div>
+            </div>
+        </div>
+        <div class="sh-calendar">
+            <span class="sh-cal-label">LAST 7 DAYS</span>
+            <div class="cal-dots" id="calDots"></div>
+        </div>
+    </div>
+
+    <!-- ── STAT CARDS ── -->
+    <div class="sec-label">Overview</div>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="sc-icon">📚</div>
+            <div class="sc-val" id="ov-topics">0/7</div>
+            <div class="sc-lbl">Topics Completed</div>
+        </div>
+        <div class="stat-card">
+            <div class="sc-icon">🎯</div>
+            <div class="sc-val" id="ov-avg">—</div>
+            <div class="sc-lbl">Avg Quiz Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="sc-icon">⭐</div>
+            <div class="sc-val" id="ov-best">—</div>
+            <div class="sc-lbl">Best Quiz Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="sc-icon">🔄</div>
+            <div class="sc-val" id="ov-attempts">0</div>
+            <div class="sc-lbl">Total Attempts</div>
+        </div>
+    </div>
+
+    <!-- ── OVERALL PROGRESS BAR ── -->
+    <div class="overall-bar-card">
+        <div class="ob-top">
+            <div class="ob-title">📊 Overall Completion</div>
+            <div class="ob-pct" id="obPct">0%</div>
+        </div>
+        <div class="ob-outer">
+            <div class="ob-inner" id="obBar" style="width:0%"></div>
+        </div>
+        <div class="ob-ticks">
+            <span class="ob-tick">0%</span>
+            <span class="ob-tick">25%</span>
+            <span class="ob-tick">50%</span>
+            <span class="ob-tick">75%</span>
+            <span class="ob-tick">100%</span>
+        </div>
+    </div>
+
+    <!-- ── TOPIC ROWS ── -->
+    <div class="topics-section">
+        <div class="sec-label">Quiz Performance by Topic</div>
+        <div class="topic-rows" id="topicRows"></div>
+    </div>
+
+    <!-- ── CHALLENGE HISTORY ── -->
+    <div class="challenge-section">
+        <div class="sec-label">Recent Challenge History</div>
+        <div id="challengeHistory"></div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {
+    getFirestore, collection, getDocs,
+    doc, getDoc
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+    authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
+    projectId: "easy-learning-platform-84bf5",
+    storageBucket: "easy-learning-platform-84bf5.firebasestorage.app",
+    messagingSenderId: "255034087246",
+    appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const TOPICS = [
+    { key:'heat_temperature',  label:'Heat & Temperature',   icon:'🌡️' },
+    { key:'kinematics',        label:'Kinematics',           icon:'🚀' },
+    { key:'electricity',       label:'Electricity',          icon:'⚡' },
+    { key:'optics',            label:'Optics',               icon:'🔭' },
+    { key:'laws_of_motion',    label:'Laws of Motion',       icon:'⚙️' },
+    { key:'work_energy_power', label:'Work, Energy & Power', icon:'💥' },
+    { key:'magnetism',         label:'Magnetism',            icon:'🧲' },
+];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+let currentUser   = null;
+let quizResults   = {};
+let userMeta      = {};
+let challengeDays = {};
+
+onAuthStateChanged(auth, async user => {
+    if (!user) { window.top.location.href = '../login/login.html'; return; }
+    currentUser = user;
+    await loadAll();
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('mainApp').style.display  = 'block';
+    renderAll();
+});
+
+async function loadAll() {
+    await Promise.all([loadUserMeta(), loadQuizResults(), loadChallengeDays()]);
+}
+
+async function loadUserMeta() {
+    try {
+        const snap = await getDoc(doc(db, "userProgress", currentUser.uid));
+        if (snap.exists()) userMeta = snap.data();
+    } catch(e) {}
+}
+
+async function loadQuizResults() {
+    try {
+        const snap = await getDocs(collection(db, "userProgress", currentUser.uid, "quizResults"));
+        snap.forEach(d => quizResults[d.id] = d.data());
+    } catch(e) {}
+}
+
+async function loadChallengeDays() {
+    try {
+        const snap = await getDocs(collection(db, "userProgress", currentUser.uid, "dailyChallenges"));
+        snap.forEach(d => challengeDays[d.id] = d.data());
+    } catch(e) {}
+}
+
+function renderAll() {
+    renderStreak();
+    renderOverview();
+    renderTopicRows();
+    renderChallengeHistory();
+}
+
+// ── STREAK HERO ───────────────────────────────────────────────
+function renderStreak() {
+    const cur     = userMeta.currentStreak  || 0;
+    const longest = userMeta.longestStreak  || 0;
+    const total   = userMeta.totalChallengesCompleted || 0;
+    const tc      = userMeta.totalCorrect   || 0;
+    const ta      = userMeta.totalAnswered  || 0;
+    const acc     = ta > 0 ? Math.round(tc/ta*100)+'%' : '—';
+
+    document.getElementById('shCount').textContent      = cur;
+    document.getElementById('shLongest').textContent   = longest;
+    document.getElementById('shChallenges').textContent= total;
+    document.getElementById('shAccuracy').textContent  = acc;
+
+    // Calendar dots — last 7 days
+    const dots = document.getElementById('calDots');
+    dots.innerHTML = '';
+    for (let i = 6; i >= 0; i--) {
+        const d    = new Date();
+        d.setDate(d.getDate() - i);
+        const key  = d.toISOString().split('T')[0];
+        const done = challengeDays[key]?.completed;
+        const dot  = document.createElement('div');
+        dot.className = `cal-dot ${done?'active':'inactive'}`;
+        dot.innerHTML = `
+            <span class="cd-icon">${done ? '✅' : '·'}</span>
+            <span class="cd-day">${DAYS[d.getDay()]}</span>`;
+        dot.title = key;
+        dots.appendChild(dot);
+    }
+}
+
+// ── OVERVIEW STATS ────────────────────────────────────────────
+function renderOverview() {
+    const done     = TOPICS.filter(t=>quizResults[t.key]).length;
+    const pcts     = TOPICS.filter(t=>quizResults[t.key]).map(t=>quizResults[t.key].bestPct||quizResults[t.key].percentage||0);
+    const avg      = pcts.length ? Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length) : null;
+    const best     = pcts.length ? Math.max(...pcts) : null;
+    const attempts = TOPICS.map(t=>quizResults[t.key]?.attempts||0).reduce((a,b)=>a+b,0);
+    const overallPct = Math.round(done/7*100);
+
+    document.getElementById('ov-topics').textContent   = `${done}/7`;
+    document.getElementById('ov-avg').textContent      = avg!==null ? `${avg}%` : '—';
+    document.getElementById('ov-best').textContent     = best!==null ? `${best}%` : '—';
+    document.getElementById('ov-attempts').textContent = attempts;
+    document.getElementById('obPct').textContent       = `${overallPct}%`;
+    requestAnimationFrame(()=>{
+        document.getElementById('obBar').style.width = overallPct+'%';
+    });
+
+    const name = currentUser.displayName || currentUser.email.split('@')[0];
+    document.getElementById('pageSub').textContent = `Welcome back, ${name}! Here's your learning journey.`;
+}
+
+// ── TOPIC ROWS ────────────────────────────────────────────────
+function renderTopicRows() {
+    const container = document.getElementById('topicRows');
+    container.innerHTML = '';
+
+    TOPICS.forEach((t, idx) => {
+        const r     = quizResults[t.key];
+        const done  = !!r;
+        const pct   = done ? (r.bestPct || r.percentage || 0)  : 0;
+        const best  = done ? (r.bestScore || r.score || 0) : 0;
+        const total = done ? (r.total || 10) : 0;
+        const att   = done ? (r.attempts || 1) : 0;
+        const wrong = done ? (total - best) : 0;
+        let date = '';
+        if (done && r.completedAt) {
+            const d = r.completedAt.toDate ? r.completedAt.toDate() : new Date(r.completedAt);
+            date = d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+        }
+
+        let bc, bt;
+        if (!done)        { bc='b-new';   bt='Not Started'; }
+        else if (pct>=80) { bc='b-pass';  bt='✓ Passed'; }
+        else              { bc='b-retry'; bt='Needs Work'; }
+
+        const barClass = pct>=80 ? 'bar-green' : pct>=50 ? 'bar-yellow' : 'bar-red';
+
+        const row = document.createElement('div');
+        row.className = `topic-row ${done?'done':''}`;
+        row.id = `tr-${t.key}`;
+        row.innerHTML = `
+            <div class="tr-top" onclick="toggleRow('${t.key}')" style="cursor:pointer;">
+                <div class="tr-icon">${t.icon}</div>
+                <div class="tr-info">
+                    <div class="tr-name">${t.label}</div>
+                    <div class="tr-meta">${done ? `${att} attempt${att>1?'s':''}` : 'Not attempted yet'}</div>
+                </div>
+                <div class="tr-right">
+                    <span class="tr-badge ${bc}">${bt}</span>
+                    ${done ? `<span class="tr-score">${best}/${total}</span>` : ''}
+                </div>
+            </div>
+            <div class="tr-detail">
+                ${done ? `
+                    <div class="tr-bar-row">
+                        <div class="tr-bar-outer">
+                            <div class="tr-bar-inner ${barClass}" data-pct="${pct}" style="width:0%"></div>
+                        </div>
+                        <span class="tr-bar-pct">${pct}%</span>
+                    </div>
+                    <div class="tr-detail-grid">
+                        <div class="td-cell">
+                            <div class="td-val" style="color:var(--green);">${best}</div>
+                            <div class="td-lbl">Best Correct</div>
+                        </div>
+                        <div class="td-cell">
+                            <div class="td-val" style="color:var(--red);">${wrong}</div>
+                            <div class="td-lbl">Best Wrong</div>
+                        </div>
+                        <div class="td-cell">
+                            <div class="td-val">${att}</div>
+                            <div class="td-lbl">Attempts</div>
+                        </div>
+                    </div>
+                    <div class="tr-date-row">
+                        <span class="tr-date">Last attempt: ${date}</span>
+                        <button class="go-quiz-btn" onclick="goToQuiz()">🔄 Retry Quiz</button>
+                    </div>
+                ` : `
+                    <div class="tr-not-started">
+                        You haven't attempted this topic yet.<br>
+                        <button class="go-quiz-btn" style="margin-top:10px;" onclick="goToQuiz()">▶ Start Quiz</button>
+                    </div>
+                `}
+            </div>
+        `;
+        container.appendChild(row);
+
+        // Animate bar when expanded
+        new MutationObserver(()=>{
+            row.querySelectorAll('.tr-bar-inner').forEach(el=>{
+                el.style.width = (el.dataset.pct||0)+'%';
+            });
+        }).observe(row,{attributes:true, attributeFilter:['class']});
+    });
+}
+
+window.toggleRow = function(key) {
+    const row = document.getElementById('tr-'+key);
+    row.classList.toggle('open');
+};
+
+window.goToQuiz = function() {
+    window.parent.frames['mainframe'].location.href = 'quiz.html';
+};
+
+// ── CHALLENGE HISTORY ─────────────────────────────────────────
+function renderChallengeHistory() {
+    const container = document.getElementById('challengeHistory');
+
+    const sorted = Object.entries(challengeDays)
+        .filter(([,d])=>d.completed)
+        .sort(([a],[b])=>b.localeCompare(a))
+        .slice(0, 14);   // last 14 days
+
+    if (sorted.length === 0) {
+        container.innerHTML = `
+            <div class="no-history">
+                <div class="nh-icon">📅</div>
+                <p>No challenge history yet.<br>Complete your first daily challenge to see it here!</p>
+            </div>`;
+        return;
+    }
+
+    const TOPIC_LABELS = {
+        heat_temperature:'Heat & Temperature', kinematics:'Kinematics',
+        electricity:'Electricity', optics:'Optics',
+        laws_of_motion:'Laws of Motion', work_energy_power:'Work, Energy & Power',
+        magnetism:'Magnetism', all:'All Topics'
+    };
+
+    container.innerHTML = `<div class="ch-list">` +
+        sorted.map(([dateKey, d]) => {
+            const dt   = new Date(dateKey);
+            const ds   = dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+            const pct  = d.total ? Math.round(d.score/d.total*100) : 0;
+            let icon;
+            if      (pct===100) icon='🌟';
+            else if (pct>=80)   icon='🏆';
+            else if (pct>=60)   icon='👍';
+            else                icon='📘';
+
+            const topicLabel = TOPIC_LABELS[d.topic] || 'Mixed Topics';
+
+            return `<div class="ch-item">
+                <div class="ch-icon">${icon}</div>
+                <div class="ch-info">
+                    <div class="ch-date">${ds}</div>
+                    <div class="ch-topic">${topicLabel}</div>
+                </div>
+                <div class="ch-right">
+                    <div class="ch-score">${d.score}/${d.total}</div>
+                    <div class="ch-pct">${pct}% accuracy</div>
+                </div>
+            </div>`;
+        }).join('') + `</div>`;
+}
+</script>
+</body>
+</html>

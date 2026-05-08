@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --pink:    #ff6b9d;
+            --orange:  #ff9a5c;
+            --yellow:  #ffd166;
+            --green:   #06d6a0;
+            --blue:    #4cc9f0;
+            --purple:  #a855f7;
+            --bg:      #fff5f7;
+            --card-bg: #ffffff;
+            --text:    #2d2d2d;
+            --muted:   #888;
+            --radius:  18px;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Nunito', sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(135deg, #ffe8f0 0%, #fff0e0 50%, #e8f4ff 100%);
+            padding: 50px 40px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255,107,157,.15) 0%, transparent 55%),
+                        radial-gradient(circle at 10% 80%, rgba(76,201,240,.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--pink), var(--orange));
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 30px;
+            margin-bottom: 18px;
+            animation: popIn .5s ease;
+        }
+        .hero h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(36px, 6vw, 64px);
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ff6b9d, #ff9a5c, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            animation: slideUp .5s ease .1s both;
+        }
+        .hero p {
+            font-size: 18px;
+            color: #555;
+            max-width: 560px;
+            line-height: 1.65;
+            margin-bottom: 30px;
+            animation: slideUp .5s ease .2s both;
+        }
+        .hero-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            animation: slideUp .5s ease .3s both;
+        }
+        .btn {
+            padding: 13px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            transition: transform .2s, box-shadow .2s;
+            font-family: 'Nunito', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.15); }
+        .btn-primary { background: linear-gradient(135deg, var(--pink), var(--orange)); color: #fff; box-shadow: 0 4px 18px rgba(255,107,157,.4); }
+        .btn-secondary { background: #fff; color: var(--purple); border: 2.5px solid var(--purple); }
+
+        /* ── STATS ── */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 30px 40px;
+            background: #fff;
+            border-bottom: 1px solid #f0e0e8;
+        }
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 140px;
+        }
+        .stat-icon { font-size: 28px; }
+        .stat-num { font-family: 'Fredoka One', cursive; font-size: 24px; color: var(--pink); }
+        .stat-lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+        /* ── SECTION TITLE ── */
+        .section { padding: 40px 40px 10px; }
+        .section-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 30px;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        .section-title span { color: var(--pink); }
+        .section-sub { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
+
+        /* ── FEATURE CARDS ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 18px;
+            padding: 0 40px 40px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 26px 22px;
+            box-shadow: 0 3px 18px rgba(0,0,0,.07);
+            transition: transform .25s, box-shadow .25s;
+            cursor: pointer;
+            border-top: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+        .card.pink   { border-top-color: var(--pink); }
+        .card.orange { border-top-color: var(--orange); }
+        .card.green  { border-top-color: var(--green); }
+        .card.blue   { border-top-color: var(--blue); }
+        .card.purple { border-top-color: var(--purple); }
+        .card.yellow { border-top-color: var(--yellow); }
+        .card-icon { font-size: 36px; margin-bottom: 12px; }
+        .card h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+        .card p  { font-size: 14px; color: #666; line-height: 1.6; }
+        .card-tag {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .card.pink   .card-tag { background: #ffe0ec; color: var(--pink); }
+        .card.orange .card-tag { background: #ffe8d6; color: var(--orange); }
+        .card.green  .card-tag { background: #d0f7ec; color: #059669; }
+        .card.blue   .card-tag { background: #d6f0fb; color: #0284c7; }
+        .card.purple .card-tag { background: #ede9fe; color: var(--purple); }
+        .card.yellow .card-tag { background: #fff7d6; color: #b45309; }
+
+        /* ── TOPIC PILLS ── */
+        .topics-section { padding: 10px 40px 40px; }
+        .topics-title { font-family: 'Fredoka One', cursive; font-size: 26px; margin-bottom: 16px; }
+        .topics-title span { color: var(--orange); }
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 0 2px 12px rgba(0,0,0,.07);
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+            border: 2px solid transparent;
+        }
+        .pill:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+        .pill.p1 { border-color: var(--pink);   color: var(--pink); }
+        .pill.p2 { border-color: var(--orange); color: var(--orange); }
+        .pill.p3 { border-color: var(--green);  color: #059669; }
+        .pill.p4 { border-color: var(--blue);   color: #0284c7; }
+        .pill.p5 { border-color: var(--purple); color: var(--purple); }
+        .pill.p6 { border-color: var(--yellow); color: #b45309; }
+        .pill.p7 { border-color: #f87171;       color: #dc2626; }
+        .pill.p8 { border-color: #34d399;       color: #065f46; }
+
+        /* ── HOW IT WORKS ── */
+        .steps-section { background: #fff; padding: 40px 40px; }
+        .steps-section .section-title { margin-bottom: 28px; }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .step-num {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 20px;
+            color: #fff;
+        }
+        .step:nth-child(1) .step-num { background: var(--pink); }
+        .step:nth-child(2) .step-num { background: var(--orange); }
+        .step:nth-child(3) .step-num { background: var(--green); }
+        .step:nth-child(4) .step-num { background: var(--blue); }
+        .step h4 { font-size: 17px; font-weight: 800; }
+        .step p  { font-size: 14px; color: #666; line-height: 1.55; }
+
+        /* ── DAILY TIP ── */
+        .tip-section { padding: 30px 40px; }
+        .tip-box {
+            background: linear-gradient(135deg, #fff0fb, #fff8e0);
+            border-radius: var(--radius);
+            padding: 26px 28px;
+            border-left: 5px solid var(--yellow);
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .tip-icon { font-size: 34px; flex-shrink: 0; }
+        .tip-box h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; color: #b45309; }
+        .tip-box p  { font-size: 14px; color: #555; line-height: 1.65; }
+        #tip-text { transition: opacity .4s; }
+
+        /* ── QUICK QUIZ TEASER ── */
+        .quiz-section { padding: 0 40px 40px; }
+        .quiz-box {
+            background: linear-gradient(135deg, var(--purple), #7c3aed);
+            border-radius: var(--radius);
+            padding: 32px 30px;
+            color: #fff;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .quiz-box h3 { font-family: 'Fredoka One', cursive; font-size: 26px; margin-bottom: 8px; }
+        .quiz-box p  { font-size: 15px; opacity: .9; max-width: 420px; line-height: 1.55; }
+        .btn-white { background: #fff; color: var(--purple); font-weight: 800; }
+        .btn-white:hover { box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+
+        /* ── PROGRESS WIDGET ── */
+        .progress-section { padding: 0 40px 40px; }
+        .progress-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 28px 26px;
+            box-shadow: 0 3px 18px rgba(0,0,0,.07);
+        }
+        .progress-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 20px; }
+        .prog-item { margin-bottom: 16px; }
+        .prog-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+        .prog-bar { background: #f0f0f0; border-radius: 8px; height: 10px; overflow: hidden; }
+        .prog-fill { height: 100%; border-radius: 8px; width: 0; animation: fillBar 1.2s ease forwards; }
+        @keyframes fillBar { to { width: var(--w); } }
+        .prog-fill.f1 { background: linear-gradient(90deg, var(--pink), var(--orange)); --w: 72%; }
+        .prog-fill.f2 { background: linear-gradient(90deg, var(--blue), var(--green)); --w: 45%; }
+        .prog-fill.f3 { background: linear-gradient(90deg, var(--purple), #f472b6); --w: 30%; }
+        .prog-fill.f4 { background: linear-gradient(90deg, var(--yellow), var(--orange)); --w: 60%; }
+
+
+
+        /* ── FOOTER ── */
+        .footer {
+            background: #2d2d2d;
+            color: #ccc;
+            padding: 28px 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-logo { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--pink); }
+        .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+        .footer-links a { color: #aaa; text-decoration: none; font-size: 14px; transition: color .2s; }
+        .footer-links a:hover { color: var(--pink); }
+
+        /* ── ANIMATIONS ── */
+        @keyframes slideUp  { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+        @keyframes popIn    { from { opacity:0; transform:scale(.8); } to { opacity:1; transform:scale(1); } }
+
+        .logo{
+            width: 150px;
+        }
+    </style>
+
+    <script>
+        function openInMain(url) {
+            if (window.parent && window.parent.frames['mainframe']) {
+                window.parent.frames['mainframe'].location.href = url;
+            } else {
+                window.location.href = url;
+            }
+        }
+
+        const tips = [
+            "Break big topics into small chunks — study 25 min, rest 5 min (Pomodoro Technique). 🍅",
+            "Teaching someone else is the fastest way to truly understand a concept. 🗣️",
+            "Write notes by hand — it boosts memory retention by up to 78%! ✍️",
+            "Review new material within 24 hours to lock it into long-term memory. 🔁",
+            "Ask 'why?' and 'how?' after every new fact you learn. 🤔",
+        ];
+        let tipIdx = 0;
+
+        function rotateTip() {
+            const el = document.getElementById('tip-text');
+            el.style.opacity = 0;
+            setTimeout(() => {
+                tipIdx = (tipIdx + 1) % tips.length;
+                el.textContent = tips[tipIdx];
+                el.style.opacity = 1;
+            }, 400);
+        }
+
+        setInterval(rotateTip, 6000);
+        window.onload = () => {
+            document.getElementById('tip-text').textContent = tips[0];
+        };
+    </script>
+</head>
+<body>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <div class="hero-badge">Learning Platform</div>
+        <h1>Easy Learning Platform</h1>
+        <p>Learn complex topics through simple explanations, interactive quizzes, and fun activities. Your journey to knowledge starts right here!</p>
+        <div class="hero-btns">
+            <button class="btn btn-primary" onclick="openInMain('../home/topics.html')">🚀 Start Learning</button>
+            <button class="btn btn-secondary" onclick="openInMain('../home/quiz.html')">📝 Take a Quiz</button>
+        </div>
+    </section>
+
+    <!-- ── STATS ── -->
+    <div class="stats">
+        <div class="stat-item">
+            <span class="stat-icon">📚</span>
+            <div><div class="stat-num">10+</div><div class="stat-lbl">Topics Available</div></div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-icon">🧩</span>
+            <div><div class="stat-num">70+</div><div class="stat-lbl">Practice Questions</div></div>
+        </div>
+
+    </div>
+
+    <!-- ── FEATURE CARDS ── -->
+    <div class="section">
+        <div class="section-title">What You Can <span>Do Here</span></div>
+        <div class="section-sub">Everything you need to learn, practice, and grow — all in one place.</div>
+    </div>
+    <div class="cards-grid">
+        <div class="card pink">
+            <div class="card-icon">📘</div>
+            <h3>Easy Explanations</h3>
+            <p>Every topic is broken down into simple, bite-sized lessons designed for quick understanding.</p>
+            <span class="card-tag">Beginner Friendly</span>
+        </div>
+        <div class="card orange">
+            <div class="card-icon">🧠</div>
+            <h3>Practice Quizzes</h3>
+            <p>Test your knowledge after each lesson. Get instant feedback and see where to improve.</p>
+            <span class="card-tag">Interactive</span>
+        </div>
+        <div class="card green">
+            <div class="card-icon">🏆</div>
+            <h3>Track Progress</h3>
+            <p>Watch your scores improve over time. Earn badges when you master new skills!</p>
+            <span class="card-tag">Motivating</span>
+        </div>
+        <div class="card blue">
+            <div class="card-icon">🎯</div>
+            <h3>Flashcards</h3>
+            <p>Memorize key terms and formulas with our smart flashcard system that adapts to you.</p>
+            <span class="card-tag">Memory Boost</span>
+        </div>
+        <div class="card purple">
+            <div class="card-icon">📊</div>
+            <h3>Visual Diagrams</h3>
+            <p>See complex ideas as clear diagrams, flowcharts and mind maps for better understanding.</p>
+            <span class="card-tag">Visual Learning</span>
+        </div>
+        <div class="card yellow">
+            <div class="card-icon">💡</div>
+            <h3>Study Tips</h3>
+            <p>Learn proven techniques like spaced repetition and the Feynman method to study smarter.</p>
+            <span class="card-tag">Pro Techniques</span>
+        </div>
+    </div>
+
+
+
+    <!-- ── HOW IT WORKS ── -->
+    <div class="steps-section">
+        <div class="section-title">How It <span>Works</span></div>
+        <div class="section-sub">Start learning in just 4 easy steps.</div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h4>Pick a Topic</h4>
+                <p>Choose any subject you want to learn from our growing library of topics.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h4>Read & Understand</h4>
+                <p>Go through easy explanations with examples, diagrams and real-world connections.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h4>Test Yourself</h4>
+                <p>Take a short quiz to check how much you understood and reinforce your learning.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <h4>Level Up!</h4>
+                <p>Track your score, earn badges, and move to the next topic with confidence.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── DAILY TIP ── -->
+    <div class="tip-section">
+        <div class="tip-box">
+            <span class="tip-icon">💡</span>
+            <div>
+                <h3>Daily Study Tip</h3>
+                <p id="tip-text">Loading tip...</p>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- ── QUIZ TEASER ── -->
+    <div class="quiz-section">
+        <div class="quiz-box">
+            <div>
+                <h3>Ready for a Challenge? 🧩</h3>
+                <p>Test what you've learned with our fun topic quizzes. Earn stars and beat your own high scores!</p>
+            </div>
+            <button class="btn btn-white" onclick="openInMain('/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/home/quiz.html')">📝 Take a Quiz</button>
+        </div>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+        <div class="footer-logo"><img src="../images/logo2.png" alt="" class="logo"></div>
+        <div class="footer-links">
+            <a onclick="openInMain('../home/topics.html')">Topics</a>
+            <a onclick="openInMain('../home/quiz.html')">Quizzes</a>
+            <a onclick="openInMain('../home/contact.html')">Contact</a>
+            <a onclick="openInMain('../home/ELPFeedbackForm.html')">Feedback</a>
+        </div>
+        <div style="font-size:13px;">© 2026 Easy Learning Platform. Made with ❤️ for students.</div>
+    </footer>
+
+</body>
+</html>

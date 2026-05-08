@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optics</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+body { font-family:'Poppins',sans-serif; background:linear-gradient(135deg,#eef3ff,#f8fbff); padding:30px; margin:0; }
+.back-btn { width:45px; height:45px; border-radius:50%; border:none; background:#013164; color:white; font-size:20px; cursor:pointer; margin-bottom:20px; display:inline-flex; align-items:center; justify-content:center; transition:0.3s; }
+.back-btn:hover { background:black; transform:scale(1.05); }
+h1 { color:#013164; margin-bottom:25px; font-size:24px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+.card { background:white; border-radius:15px; overflow:hidden; box-shadow:0 8px 20px rgba(0,0,0,0.1); text-decoration:none; color:inherit; display:block; transition:transform 0.3s,box-shadow 0.3s; }
+.card:hover { transform:translateY(-6px) scale(1.02); box-shadow:0 14px 30px rgba(0,0,0,0.15); }
+.thumb-wrap { position:relative; width:100%; aspect-ratio:16/9; background:#d0dff5; overflow:hidden; }
+.thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s; }
+.card:hover .thumb-wrap img { transform:scale(1.05); }
+.play-icon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:50px; height:50px; background:rgba(1,49,100,0.85); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:20px; transition:background 0.2s,transform 0.2s; padding-left:4px; }
+.card:hover .play-icon { background:#ff0000; transform:translate(-50%,-50%) scale(1.1); }
+.card h3 { margin:12px 15px 15px; color:#013164; font-size:15px; line-height:1.4; }
+</style>
+</head>
+<body>
+<button class="back-btn" onclick="window.history.back()">&#8592;</button>
+<h1>&#128218; Optics</h1>
+<div class="grid">
+
+    <a href="https://www.youtube.com/watch?v=V_BChPKyuNM" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/V_BChPKyuNM/hqdefault.jpg" alt="Optics: Intro" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Optics: Intro</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=K0sjZ5nqQ7g" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/K0sjZ5nqQ7g/hqdefault.jpg" alt="Convex Lenses" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Convex Lenses</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=Vh70PyitQzo" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/Vh70PyitQzo/hqdefault.jpg" alt="Concave Lenses" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Concave Lenses</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=LKI1UmFbfaA" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/LKI1UmFbfaA/hqdefault.jpg" alt="Refraction of Light" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Refraction of Light</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=VmN3i4HW5l0" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/VmN3i4HW5l0/hqdefault.jpg" alt="Diffraction & Interference" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Diffraction & Interference</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=qHzuhzk2eaY" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/qHzuhzk2eaY/hqdefault.jpg" alt="Snell's Law & Refractive Index" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Snell's Law & Refractive Index</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=bchrqyLb6TY" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/bchrqyLb6TY/hqdefault.jpg" alt="Power of Lens" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Power of Lens</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=eyqcyk4axh4" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/eyqcyk4axh4/hqdefault.jpg" alt="Image Formation by Lenses" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>Image Formation by Lenses</h3>
+    </a>
+    <a href="https://www.youtube.com/watch?v=Ita_BAdJkTw" target="_blank" class="card">
+        <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/Ita_BAdJkTw/hqdefault.jpg" alt="One Shot - Full Revision" onerror="this.src='https://placehold.co/480x270/d0dff5/013164?text=Video'">
+            <div class="play-icon">&#9654;</div>
+        </div>
+        <h3>One Shot - Full Revision</h3>
+    </a>
+</div>
+</body>
+</html>
