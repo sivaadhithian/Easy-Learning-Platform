@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELP Admin — Challenge Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg: #0d0f14;
+            --surface: #161921;
+            --surface2: #1e2230;
+            --border: rgba(255,255,255,0.07);
+            --accent: #4f7cff;
+            --accent2: #a78bfa;
+            --green: #34d399;
+            --red: #f87171;
+            --yellow: #fbbf24;
+            --text: #e8eaf0;
+            --muted: #6b7280;
+            --font: 'DM Sans', sans-serif;
+            --mono: 'DM Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .left-panel {
+            width: 260px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 36px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+        }
+
+        .brand-text { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+        .brand-text span { display: block; font-size: 10px; font-weight: 400; color: var(--muted); font-family: var(--mono); }
+
+        .panel-label {
+            font-size: 10px; font-weight: 600; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--muted);
+            margin-bottom: 12px; padding-left: 10px;
+        }
+
+        .topic-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+        .topic-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 12px; border-radius: 10px; border: none;
+            background: transparent; color: var(--muted);
+            font-family: var(--font); font-size: 13px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s ease; text-align: left;
+        }
+        .topic-btn:hover { background: var(--surface2); color: var(--text); }
+        .topic-btn.active { background: rgba(79,124,255,0.12); color: var(--accent); }
+        .topic-btn .count-badge {
+            background: var(--surface2); color: var(--muted);
+            font-family: var(--mono); font-size: 10px;
+            padding: 2px 7px; border-radius: 20px;
+        }
+        .topic-btn.active .count-badge { background: rgba(79,124,255,0.2); color: var(--accent); }
+
+        .logout-btn {
+            margin-top: auto; padding: 10px 12px; border-radius: 10px;
+            border: 1px solid var(--border); background: transparent;
+            color: var(--red); font-family: var(--font);
+            font-size: 13px; font-weight: 500; cursor: pointer;
+            transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;
+        }
+        .logout-btn:hover { background: rgba(248,113,113,0.1); border-color: var(--red); }
+
+        .main-content { flex: 1; padding: 32px 36px; overflow-y: auto; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
+        .top-bar h1 { font-size: 24px; font-weight: 700; color: var(--text); }
+        .top-bar p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .stats-pill { display: flex; gap: 10px; }
+        .pill { padding: 8px 16px; border-radius: 30px; font-size: 12px; font-weight: 600; font-family: var(--mono); }
+        .pill-blue  { background: rgba(79,124,255,0.12); color: var(--accent); }
+        .pill-green { background: rgba(52,211,153,0.12); color: var(--green); }
+
+        .form-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 18px; padding: 28px; margin-bottom: 28px;
+        }
+        .form-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+        .form-card-header h2 { font-size: 16px; font-weight: 600; }
+        .form-card-header .tag {
+            font-size: 11px; font-family: var(--mono);
+            background: rgba(79,124,255,0.12); color: var(--accent);
+            padding: 3px 10px; border-radius: 20px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+        input[type="text"], select, textarea {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 10px; padding: 11px 14px;
+            color: var(--text); font-family: var(--font);
+            font-size: 14px; transition: border-color 0.2s ease;
+            outline: none; width: 100%;
+        }
+        textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,124,255,0.1);
+        }
+        select option { background: var(--surface); }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .option-input-wrap {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 12px; transition: border-color 0.2s ease;
+        }
+        .option-input-wrap:focus-within { border-color: var(--accent); }
+        .option-letter-tag {
+            width: 26px; height: 26px; border-radius: 6px;
+            background: var(--surface2); display: flex;
+            justify-content: center; align-items: center;
+            font-size: 11px; font-weight: 700; font-family: var(--mono);
+            color: var(--muted); flex-shrink: 0;
+        }
+        .option-input-wrap input { border: none; background: transparent; padding: 0; border-radius: 0; flex: 1; font-size: 13px; }
+        .option-input-wrap input:focus { box-shadow: none; }
+
+        .correct-selector { display: flex; gap: 10px; flex-wrap: wrap; }
+        .correct-chip {
+            display: flex; align-items: center; gap: 6px;
+            padding: 8px 14px; border-radius: 30px;
+            border: 1px solid var(--border); background: transparent;
+            color: var(--muted); font-family: var(--font);
+            font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s ease;
+        }
+        .correct-chip:hover { border-color: var(--green); color: var(--green); }
+        .correct-chip.selected { background: rgba(52,211,153,0.12); border-color: var(--green); color: var(--green); }
+        .correct-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        .btn-add {
+            width: 100%; padding: 14px; border-radius: 12px; border: none;
+            background: var(--accent); color: white; font-family: var(--font);
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s ease; margin-top: 8px; letter-spacing: 0.3px;
+        }
+        .btn-add:hover { background: #3d6ef0; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,124,255,0.3); }
+        .btn-add:active { transform: translateY(0); }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-header h2 { font-size: 16px; font-weight: 600; }
+        .section-header span { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+        .questions-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .q-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 18px 20px;
+            display: flex; gap: 16px; align-items: flex-start;
+            transition: border-color 0.2s ease;
+            animation: slideIn 0.3s ease both;
+        }
+        .q-card:hover { border-color: rgba(255,255,255,0.14); }
+        .q-index {
+            width: 32px; height: 32px; background: var(--surface2);
+            border-radius: 8px; display: flex; justify-content: center;
+            align-items: center; font-size: 12px; font-weight: 700;
+            font-family: var(--mono); color: var(--muted); flex-shrink: 0;
+        }
+        .q-body { flex: 1; }
+        .q-body .q-topic-tag {
+            font-size: 10px; font-family: var(--mono); color: var(--accent2);
+            background: rgba(167,139,250,0.1); padding: 2px 8px;
+            border-radius: 20px; display: inline-block; margin-bottom: 7px;
+        }
+        .q-body .q-question { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
+        .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .q-opt {
+            font-size: 12px; color: var(--muted); padding: 5px 10px;
+            border-radius: 6px; background: var(--bg);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .q-opt.correct-opt { background: rgba(52,211,153,0.1); color: var(--green); }
+        .q-opt .opt-letter { font-family: var(--mono); font-size: 10px; font-weight: 700; }
+        .q-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+        .btn-delete {
+            padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: transparent; color: var(--red); font-family: var(--font);
+            font-size: 12px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-delete:hover { background: rgba(248,113,113,0.1); border-color: var(--red); }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+        .empty-state p { font-size: 14px; }
+
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            padding: 12px 20px; border-radius: 12px;
+            font-size: 13px; font-weight: 500;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            transform: translateY(80px); opacity: 0;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 999;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: rgba(52,211,153,0.15); border: 1px solid var(--green); color: var(--green); }
+        .toast.error   { background: rgba(248,113,113,0.15); border: 1px solid var(--red); color: var(--red); }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .login-gate {
+            position: fixed; inset: 0; background: var(--bg);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; flex-direction: column; gap: 8px;
+        }
+        .login-gate .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid var(--border); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        .login-gate p { color: var(--muted); font-size: 13px; margin-top: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Difficulty badge ── */
+        .diff-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .diff-chip {
+            padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+            background: transparent; color: var(--muted); font-family: var(--font);
+            font-size: 12px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .diff-chip.easy.selected   { background: rgba(52,211,153,0.12); border-color: var(--green); color: var(--green); }
+        .diff-chip.medium.selected { background: rgba(251,191,36,0.12);  border-color: var(--yellow); color: var(--yellow); }
+        .diff-chip.hard.selected   { background: rgba(248,113,113,0.12); border-color: var(--red);   color: var(--red); }
+        .diff-chip:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+        .q-diff-badge {
+            font-size: 10px; font-family: var(--mono); padding: 2px 8px;
+            border-radius: 20px; display: inline-block; margin-left: 6px;
+        }
+        .q-diff-badge.easy   { background: rgba(52,211,153,0.12); color: var(--green); }
+        .q-diff-badge.medium { background: rgba(251,191,36,0.12);  color: var(--yellow); }
+        .q-diff-badge.hard   { background: rgba(248,113,113,0.12); color: var(--red); }
+    </style>
+</head>
+<body>
+
+<div class="login-gate" id="loginGate">
+    <div class="spinner"></div>
+    <p>Verifying admin access...</p>
+</div>
+
+<div class="left-panel">
+    <div class="admin-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+            ELP Admin
+            <span>Challenge Manager</span>
+        </div>
+    </div>
+
+    <div class="panel-label">Physics Topics</div>
+
+    <div class="topic-list">
+        <button class="topic-btn active" onclick="switchTopic('heat_temperature', this)">
+            🌡️ Heat & Temperature <span class="count-badge" id="count-heat_temperature">0</span>
+        </button>
+        <button class="topic-btn" onclick="switchTopic('kinematics', this)">
+            🚀 Kinematics <span class="count-badge" id="count-kinematics">0</span>
+        </button>
+        <button class="topic-btn" onclick="switchTopic('electricity', this)">
+            ⚡ Electricity <span class="count-badge" id="count-electricity">0</span>
+        </button>
+        <button class="topic-btn" onclick="switchTopic('optics', this)">
+            🔭 Optics <span class="count-badge" id="count-optics">0</span>
+        </button>
+        <button class="topic-btn" onclick="switchTopic('laws_of_motion', this)">
+            🎯 Laws of Motion <span class="count-badge" id="count-laws_of_motion">0</span>
+        </button>
+        <button class="topic-btn" onclick="switchTopic('work_energy_power', this)">
+            ⚙️ Work, Energy & Power <span class="count-badge" id="count-work_energy_power">0</span>
+        </button>
+        <button class="topic-btn" onclick="switchTopic('magnetism', this)">
+            🧲 Magnetism <span class="count-badge" id="count-magnetism">0</span>
+        </button>
+    </div>
+
+    <button class="logout-btn" onclick="goBack()">← Back to Home</button>
+</div>
+
+<div class="main-content">
+    <div class="top-bar">
+        <div>
+            <h1 id="pageTitle">Heat & Temperature</h1>
+            <p id="pageSubtitle">Add challenge questions for this topic. Users receive 5 random questions daily.</p>
+        </div>
+        <div class="stats-pill">
+            <div class="pill pill-blue" id="topicCountPill">0 questions</div>
+            <div class="pill pill-green" id="totalCountPill">0 total</div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <h2>Add New Question</h2>
+            <span class="tag">+ New</span>
+        </div>
+
+        <div class="form-group full" style="margin-bottom:16px;">
+            <label>Question</label>
+            <textarea id="questionText" placeholder="Type your question here..."></textarea>
+        </div>
+
+        <div class="options-grid">
+            <div class="option-input-wrap">
+                <div class="option-letter-tag">A</div>
+                <input type="text" id="optA" placeholder="Option A">
+            </div>
+            <div class="option-input-wrap">
+                <div class="option-letter-tag">B</div>
+                <input type="text" id="optB" placeholder="Option B">
+            </div>
+            <div class="option-input-wrap">
+                <div class="option-letter-tag">C</div>
+                <input type="text" id="optC" placeholder="Option C">
+            </div>
+            <div class="option-input-wrap">
+                <div class="option-letter-tag">D</div>
+                <input type="text" id="optD" placeholder="Option D">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+            <label>Correct Answer</label>
+            <div class="correct-selector" id="correctSelector">
+                <button class="correct-chip" onclick="selectCorrect('A', this)"><span class="dot"></span>A</button>
+                <button class="correct-chip" onclick="selectCorrect('B', this)"><span class="dot"></span>B</button>
+                <button class="correct-chip" onclick="selectCorrect('C', this)"><span class="dot"></span>C</button>
+                <button class="correct-chip" onclick="selectCorrect('D', this)"><span class="dot"></span>D</button>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:20px;">
+            <label>Difficulty</label>
+            <div class="diff-selector" id="diffSelector">
+                <button class="diff-chip easy"   onclick="selectDiff('easy',   this)">🟢 Easy</button>
+                <button class="diff-chip medium" onclick="selectDiff('medium', this)">🟡 Medium</button>
+                <button class="diff-chip hard"   onclick="selectDiff('hard',   this)">🔴 Hard</button>
+            </div>
+        </div>
+
+        <button class="btn-add" onclick="addQuestion()">＋ Add Question to Challenge</button>
+    </div>
+
+    <div class="section-header">
+        <h2>Existing Questions</h2>
+        <span id="listCount">0 questions in this topic</span>
+    </div>
+
+    <div class="questions-list" id="questionsList">
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No questions yet. Add your first one above.</p>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import {
+        getFirestore, collection, addDoc, getDocs,
+        deleteDoc, doc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
+        authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
+        projectId: "easy-learning-platform-84bf5",
+        storageBucket: "easy-learning-platform-84bf5.firebasestorage.app",
+        messagingSenderId: "255034087246",
+        appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    // ── ✅ PUT YOUR ADMIN EMAIL(S) HERE ──────────────────────────────
+    const ADMIN_EMAILS = [
+        "sivaadhithian@gmail.com"   // ← replace with your actual admin email
+    ];
+    // ─────────────────────────────────────────────────────────────────
+
+    const topicLabels = {
+        heat_temperature:  "Heat & Temperature",
+        kinematics:        "Kinematics",
+        electricity:       "Electricity",
+        optics:            "Optics",
+        laws_of_motion:    "Laws of Motion",
+        work_energy_power: "Work, Energy & Power",
+        magnetism:         "Magnetism"
+    };
+
+    let currentTopic    = "heat_temperature";
+    let selectedCorrect = null;
+    let selectedDiff    = "easy";
+    let allQuestions    = {};
+
+    // Select easy by default visually
+    document.querySelector('.diff-chip.easy').classList.add('selected');
+
+    onAuthStateChanged(auth, async (user) => {
+        if (!user || !ADMIN_EMAILS.includes(user.email)) {
+            document.getElementById('loginGate').innerHTML =
+                `<div style="text-align:center;">
+                    <div style="font-size:48px;margin-bottom:16px;">🔒</div>
+                    <p style="color:#e8eaf0;font-size:18px;font-weight:600;">Admin Access Only</p>
+                    <p style="color:#6b7280;font-size:14px;margin-top:8px;">
+                        You are not authorized to view this page.<br>
+                        Logged in as: <b style="color:#a78bfa">${user ? user.email : 'not logged in'}</b>
+                    </p>
+                    <button onclick="window.location.href='login.html'"
+                        style="margin-top:24px;padding:12px 28px;border-radius:30px;border:none;
+                        background:#4f7cff;color:white;font-size:14px;cursor:pointer;font-family:inherit;">
+                        Go to Login
+                    </button>
+                </div>`;
+            return;
+        }
+        document.getElementById('loginGate').style.display = 'none';
+        await loadAllQuestions();
+    });
+
+    async function loadAllQuestions() {
+        const snapshot = await getDocs(collection(db, "challengeQuestions"));
+        allQuestions = {};
+        Object.keys(topicLabels).forEach(t => allQuestions[t] = []);
+
+        snapshot.forEach(d => {
+            const data = d.data();
+            if (allQuestions[data.topic] !== undefined) {
+                allQuestions[data.topic].push({ id: d.id, ...data });
+            }
+        });
+
+        updateAllCounts();
+        renderQuestions(currentTopic);
+    }
+
+    function updateAllCounts() {
+        let total = 0;
+        Object.keys(topicLabels).forEach(t => {
+            const c = (allQuestions[t] || []).length;
+            const el = document.getElementById('count-' + t);
+            if (el) el.textContent = c;
+            total += c;
+        });
+        document.getElementById('totalCountPill').textContent  = total + ' total';
+    }
+
+    function renderQuestions(topic) {
+        const list = allQuestions[topic] || [];
+        const container = document.getElementById('questionsList');
+        document.getElementById('listCount').textContent =
+            list.length + ' question' + (list.length !== 1 ? 's' : '') + ' in this topic';
+        document.getElementById('topicCountPill').textContent = list.length + ' questions';
+
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No questions yet. Add your first one above.</p></div>`;
+            return;
+        }
+
+        const letters = ['A','B','C','D'];
+        container.innerHTML = list.map((q, i) => `
+            <div class="q-card">
+                <div class="q-index">${i+1}</div>
+                <div class="q-body">
+                    <div>
+                        <span class="q-topic-tag">${topicLabels[q.topic]}</span>
+                        <span class="q-diff-badge ${q.difficulty || 'easy'}">${q.difficulty || 'easy'}</span>
+                    </div>
+                    <div class="q-question" style="margin-top:8px;">${q.question}</div>
+                    <div class="q-opts">
+                        ${q.options.map((opt, idx) => `
+                            <div class="q-opt ${letters[idx] === q.correct ? 'correct-opt' : ''}">
+                                <span class="opt-letter">${letters[idx]}</span>
+                                ${opt}
+                                ${letters[idx] === q.correct ? ' ✓' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="q-actions">
+                    <button class="btn-delete" onclick="window.deleteQ('${q.id}')">🗑 Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.addQuestion = async function() {
+        const question = document.getElementById('questionText').value.trim();
+        const optA = document.getElementById('optA').value.trim();
+        const optB = document.getElementById('optB').value.trim();
+        const optC = document.getElementById('optC').value.trim();
+        const optD = document.getElementById('optD').value.trim();
+
+        if (!question || !optA || !optB || !optC || !optD) {
+            showToast('⚠️ Please fill in the question and all 4 options.', 'error'); return;
+        }
+        if (!selectedCorrect) {
+            showToast('⚠️ Please select the correct answer.', 'error'); return;
+        }
+
+        try {
+            const docRef = await addDoc(collection(db, "challengeQuestions"), {
+                topic: currentTopic,
+                question,
+                options: [optA, optB, optC, optD],
+                correct: selectedCorrect,
+                difficulty: selectedDiff,
+                createdAt: serverTimestamp()
+            });
+
+            allQuestions[currentTopic].push({
+                id: docRef.id, topic: currentTopic, question,
+                options: [optA, optB, optC, optD],
+                correct: selectedCorrect, difficulty: selectedDiff
+            });
+
+            // Clear form
+            document.getElementById('questionText').value = '';
+            ['optA','optB','optC','optD'].forEach(id => document.getElementById(id).value = '');
+            document.querySelectorAll('.correct-chip').forEach(c => c.classList.remove('selected'));
+            selectedCorrect = null;
+
+            updateAllCounts();
+            renderQuestions(currentTopic);
+            showToast('✅ Question added successfully!', 'success');
+        } catch (err) {
+            showToast('❌ Error: ' + err.message, 'error');
+        }
+    };
+
+    window.deleteQ = async function(id) {
+        if (!confirm('Delete this question?')) return;
+        try {
+            await deleteDoc(doc(db, "challengeQuestions", id));
+            Object.keys(allQuestions).forEach(t => {
+                allQuestions[t] = allQuestions[t].filter(q => q.id !== id);
+            });
+            updateAllCounts();
+            renderQuestions(currentTopic);
+            showToast('🗑 Question deleted.', 'success');
+        } catch (err) {
+            showToast('❌ Error: ' + err.message, 'error');
+        }
+    };
+
+    window.switchTopic = function(topic, btn) {
+        currentTopic = topic;
+        document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pageTitle').textContent = topicLabels[topic];
+        renderQuestions(topic);
+    };
+
+    window.selectCorrect = function(letter, btn) {
+        selectedCorrect = letter;
+        document.querySelectorAll('.correct-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+    };
+
+    window.selectDiff = function(diff, btn) {
+        selectedDiff = diff;
+        document.querySelectorAll('.diff-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+    };
+
+    function showToast(msg, type) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast ' + type;
+        void t.offsetWidth;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    window.goBack = function() {
+        window.location.href = "main.html";
+    };
+</script>
+</body>
+</html>

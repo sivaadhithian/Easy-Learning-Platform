@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+
+  <title>Respiratory System</title>
+ 
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', Arial, sans-serif;
+      background: #e8f4fd;
+      padding: 20px;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1a5f8a;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #2980b9;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .progress {
+      max-width: 750px;
+      margin: 8px auto;
+      font-size: 13px;
+      color: #555;
+      text-align: right;
+    }
+
+    .slide {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      margin: 16px auto;
+      max-width: 750px;
+      box-shadow: 0 4px 16px rgba(41, 128, 185, 0.12);
+      display: none;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    .slide h2 {
+      color: #1a5f8a;
+      margin-bottom: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      border-bottom: 2px solid #d6eaf8;
+      padding-bottom: 8px;
+    }
+
+    .slide-num {
+      font-size: 11px;
+      color: #aaa;
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .system-image {
+      width: 100%;
+      max-width: 340px;
+      display: block;
+      margin: 0 auto 18px auto;
+      border-radius: 12px;
+      border: 2px solid #d6eaf8;
+      background: #f4f9fd;
+      padding: 8px;
+    }
+
+    .slide p {
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .fact {
+      background: #fff8dc;
+      border-left: 4px solid #f1c40f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7d6608;
+    }
+
+    .organs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .organ {
+      background: #eaf4fb;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid #aed6f1;
+    }
+
+    .organ .ico {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 6px auto;
+      display: block;
+    }
+
+    .organ b {
+      display: block;
+      font-size: 13px;
+      margin: 4px 0 3px;
+      color: #1a5f8a;
+    }
+
+    .organ span {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: #f4f9fd;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #d6eaf8;
+    }
+
+    .snum {
+      background: #2980b9;
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .card b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      font-weight: 800;
+    }
+
+    .card.disease {
+      background: #fdf2f8;
+      border: 1px solid #f1948a;
+    }
+
+    .card.disease b {
+      color: #c0392b;
+    }
+
+    .card.care {
+      background: #eafaf1;
+      border: 1px solid #82e0aa;
+    }
+
+    .card.care b {
+      color: #1e8449;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      max-width: 750px;
+      margin: 10px auto;
+    }
+
+    .nav button {
+      padding: 10px 28px;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      transition: opacity 0.2s;
+    }
+
+    .nav button:hover {
+      opacity: 0.85;
+    }
+
+    #prevBtn {
+      background: #ddd;
+      color: #555;
+    }
+
+    #nextBtn {
+      background: #2980b9;
+      color: white;
+    }
+
+    .done {
+      text-align: center;
+      padding: 50px 20px;
+      display: none;
+      max-width: 750px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(41, 128, 185, 0.12);
+    }
+
+    .done-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px auto;
+    }
+
+    .done h2 {
+      color: #27ae60;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .done p {
+      color: #555;
+      font-size: 15px;
+      margin: 8px 0 20px;
+    }
+
+    .done button {
+      padding: 12px 30px;
+      background: #f39c12;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Respiratory System</h1>
+<p class="subtitle"><b>Breathing Machine</b></p>
+<div class="progress" id="prog">Slide 1 of 4</div>
+
+
+<div class="slide active" id="s1">
+  <div class="slide-num">Slide 1 of 4</div>
+  <h2>What is the Respiratory System?</h2>
+  <img class="system-image" src="Respiratory_system_complete_en.svg.png" alt="Respiratory System Diagram" />
+  <p>The <b>Respiratory System</b> is your body's breathing machine. It brings oxygen into your body and pushes out carbon dioxide.</p>
+  <p>Every time you breathe in and out, that's your respiratory system working!</p>
+  <p>Without it, your body's cells wouldn't get the oxygen they need to survive.</p>
+  <div class="fact">Fun Fact: You breathe about 20,000 times every single day!</div>
+</div>
+
+
+<div class="slide" id="s2">
+  <div class="slide-num">Slide 2 of 4</div>
+  <h2>Key Organs</h2>
+  <div class="organs">
+    <div class="organ">
+   
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d6eaf8"/>
+        <ellipse cx="22" cy="18" rx="6" ry="9" fill="#85c1e9" opacity="0.7"/>
+        <ellipse cx="16" cy="28" rx="5" ry="4" fill="#5dade2"/>
+        <ellipse cx="28" cy="28" rx="5" ry="4" fill="#5dade2"/>
+        <line x1="22" y1="18" x2="22" y2="28" stroke="#2980b9" stroke-width="2"/>
+      </svg>
+      <b>Nose</b><span>Air enters here. Tiny hairs filter dust.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d6eaf8"/>
+        <rect x="17" y="8" width="10" height="28" rx="5" fill="#5dade2"/>
+        <rect x="19" y="8" width="6" height="28" rx="3" fill="#2980b9" opacity="0.5"/>
+      </svg>
+      <b>Throat (Pharynx)</b><span>Passage for air to travel down.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d6eaf8"/>
+        <rect x="18" y="7" width="8" height="30" rx="4" fill="#85c1e9"/>
+        <line x1="18" y1="14" x2="26" y2="14" stroke="#2980b9" stroke-width="2"/>
+        <line x1="18" y1="20" x2="26" y2="20" stroke="#2980b9" stroke-width="2"/>
+        <line x1="18" y1="26" x2="26" y2="26" stroke="#2980b9" stroke-width="2"/>
+      </svg>
+      <b>Trachea</b><span>Windpipe carrying air to the lungs.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d6eaf8"/>
+        <ellipse cx="14" cy="26" rx="8" ry="11" fill="#5dade2" opacity="0.8"/>
+        <ellipse cx="30" cy="26" rx="8" ry="11" fill="#5dade2" opacity="0.8"/>
+        <rect x="20" y="10" width="4" height="16" rx="2" fill="#2980b9"/>
+      </svg>
+      <b>Lungs</b><span>Two spongy organs that hold air.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d6eaf8"/>
+        <line x1="22" y1="10" x2="22" y2="22" stroke="#2980b9" stroke-width="3" stroke-linecap="round"/>
+        <line x1="22" y1="22" x2="12" y2="32" stroke="#5dade2" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="22" y1="22" x2="32" y2="32" stroke="#5dade2" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="12" y1="32" x2="8" y2="38" stroke="#85c1e9" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="32" x2="16" y2="38" stroke="#85c1e9" stroke-width="2" stroke-linecap="round"/>
+        <line x1="32" y1="32" x2="28" y2="38" stroke="#85c1e9" stroke-width="2" stroke-linecap="round"/>
+        <line x1="32" y1="32" x2="36" y2="38" stroke="#85c1e9" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <b>Bronchi</b><span>Tubes branching into each lung.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d6eaf8"/>
+        <circle cx="14" cy="20" r="6" fill="#85c1e9" opacity="0.9"/>
+        <circle cx="26" cy="16" r="5" fill="#85c1e9" opacity="0.9"/>
+        <circle cx="30" cy="28" r="6" fill="#85c1e9" opacity="0.9"/>
+        <circle cx="16" cy="30" r="4" fill="#5dade2" opacity="0.8"/>
+      </svg>
+      <b>Alveoli</b><span>Tiny air sacs where oxygen enters blood.</span>
+    </div>
+  </div>
+  <div class="fact">Fun Fact: Your lungs have over 300 million alveoli — like millions of tiny balloons!</div>
+</div>
+
+
+<div class="slide" id="s3">
+  <div class="slide-num">Slide 3 of 4</div>
+  <h2>How Does Breathing Work?</h2>
+  <div class="step"><div class="snum">1</div><p><b>You breathe IN</b> — your diaphragm moves down, making space for air to rush into your lungs.</p></div>
+  <div class="step"><div class="snum">2</div><p><b>Air reaches alveoli</b> — tiny sacs where oxygen passes into your bloodstream.</p></div>
+  <div class="step"><div class="snum">3</div><p><b>Blood carries oxygen</b> — your heart pumps oxygen-rich blood to every cell in your body.</p></div>
+  <div class="step"><div class="snum">4</div><p><b>Carbon dioxide out</b> — cells release CO2 waste into blood, which travels back to the lungs.</p></div>
+  <div class="step"><div class="snum">5</div><p><b>You breathe OUT</b> — the diaphragm moves up, pushing CO2 out through your nose or mouth.</p></div>
+</div>
+
+
+<div class="slide" id="s4">
+  <div class="slide-num">Slide 4 of 4</div>
+  <h2>Diseases & Keeping Lungs Healthy</h2>
+  <p style="font-size:13px; color:#555; margin-bottom:4px;">Sometimes the respiratory system can get sick. Here are some common diseases and tips to keep your lungs strong!</p>
+  <div class="cards">
+    <div class="card disease"><b>Common Cold</b>Caused by a virus. Leads to runny nose, sneezing and sore throat. Gets better in a few days.</div>
+    <div class="card disease"><b>Asthma</b>Airways get narrow and swollen, making it hard to breathe. An inhaler helps open up the airways.</div>
+    <div class="card disease"><b>Pneumonia</b>Infection in the lungs fills air sacs with fluid, causing fever, cough and difficulty breathing.</div>
+    <div class="card disease"><b>Bronchitis</b>Swelling of the bronchi causes a bad cough with mucus. Often comes after a cold or flu.</div>
+    <div class="card care"><b>Exercise Regularly</b>Running, swimming and cycling strengthen your lungs and improve your breathing capacity.</div>
+    <div class="card care"><b>Avoid Smoking</b>Cigarette smoke damages the alveoli and can cause serious diseases like lung cancer.</div>
+    <div class="card care"><b>Breathe Clean Air</b>Avoid dusty or polluted areas. Indoor plants help keep the air fresh and clean.</div>
+    <div class="card care"><b>Wear a Mask</b>In polluted areas or during illness, a mask protects your airways from harmful particles.</div>
+  </div>
+  <div class="fact">Fun Fact: Singers and athletes have much bigger lung capacity than average people because they train their lungs!</div>
+</div>
+
+<div class="done" id="done">
+  <svg class="done-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="40" cy="40" r="40" fill="#eafaf1"/>
+    <circle cx="40" cy="40" r="30" fill="#2ecc71" opacity="0.15"/>
+    <polyline points="22,42 35,55 58,28" stroke="#27ae60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <h2>Well Done!</h2>
+  <p>You finished the Respiratory System lesson!</p>
+  <button onclick="restart()">Start Again</button>
+</div>
+
+<div class="nav">
+  <button id="prevBtn" onclick="prev()" style="visibility:hidden">Back</button>
+  <button id="nextBtn" onclick="next()">Next</button>
+</div>
+
+<script>
+  let cur = 1;
+  const total = 4;
+
+  function show(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    document.getElementById('prevBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').textContent = n === total ? 'Finish' : 'Next';
+    document.getElementById('prog').textContent = 'Slide ' + n + ' of ' + total;
+  }
+
+  function next() {
+    if (cur < total) { cur++; show(cur); }
+    else {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.getElementById('done').style.display = 'block';
+      document.querySelector('.nav').style.display = 'none';
+      document.getElementById('prog').style.display = 'none';
+    }
+  }
+
+  function prev() { if (cur > 1) { cur--; show(cur); } }
+
+  function restart() {
+    cur = 1;
+    document.getElementById('done').style.display = 'none';
+    document.querySelector('.nav').style.display = 'flex';
+    document.getElementById('prog').style.display = 'block';
+    show(1);
+  }
+</script>
+</body>
+</html>

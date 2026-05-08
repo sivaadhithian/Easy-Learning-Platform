@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  
+
+  <title>Excretory System</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', Arial, sans-serif;
+      background: #fef9e7;
+      padding: 20px;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      color: #7d5a00;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #b7860d;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .progress {
+      max-width: 750px;
+      margin: 8px auto;
+      font-size: 13px;
+      color: #555;
+      text-align: right;
+    }
+
+    .slide {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      margin: 16px auto;
+      max-width: 750px;
+      box-shadow: 0 4px 16px rgba(212, 172, 13, 0.14);
+      display: none;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    .slide h2 {
+      color: #7d5a00;
+      margin-bottom: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      border-bottom: 2px solid #fdebd0;
+      padding-bottom: 8px;
+    }
+
+    .slide-num {
+      font-size: 11px;
+      color: #aaa;
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .system-image {
+      width: 100%;
+      max-width: 300px;
+      display: block;
+      margin: 0 auto 18px auto;
+      border-radius: 12px;
+      border: 2px solid #fce5a0;
+      background: #fffdf0;
+      padding: 8px;
+    }
+
+    .slide p {
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .fact {
+      background: #fff8dc;
+      border-left: 4px solid #f1c40f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7d6608;
+    }
+
+    .organs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .organ {
+      background: #fef9e7;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid #f9e79f;
+    }
+
+    .organ .ico {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 6px auto;
+      display: block;
+    }
+
+    .organ b {
+      display: block;
+      font-size: 13px;
+      margin: 4px 0 3px;
+      color: #7d5a00;
+    }
+
+    .organ span {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: #fdfdf0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #fce5a0;
+    }
+
+    .snum {
+      background: #d4ac0d;
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .card b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      font-weight: 800;
+    }
+
+    .card.disease {
+      background: #fdf2f8;
+      border: 1px solid #f1948a;
+    }
+
+    .card.disease b {
+      color: #c0392b;
+    }
+
+    .card.care {
+      background: #eafaf1;
+      border: 1px solid #82e0aa;
+    }
+
+    .card.care b {
+      color: #1e8449;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      max-width: 750px;
+      margin: 10px auto;
+    }
+
+    .nav button {
+      padding: 10px 28px;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      transition: opacity 0.2s;
+    }
+
+    .nav button:hover {
+      opacity: 0.85;
+    }
+
+    #prevBtn {
+      background: #ddd;
+      color: #555;
+    }
+
+    #nextBtn {
+      background: #d4ac0d;
+      color: white;
+    }
+
+    .done {
+      text-align: center;
+      padding: 50px 20px;
+      display: none;
+      max-width: 750px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(212, 172, 13, 0.14);
+    }
+
+    .done-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px auto;
+    }
+
+    .done h2 {
+      color: #27ae60;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .done p {
+      color: #555;
+      font-size: 15px;
+      margin: 8px 0 20px;
+    }
+
+    .done button {
+      padding: 12px 30px;
+      background: #f39c12;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Excretory System</h1>
+<p class="subtitle"><b>Renal System OR Urinary System</b></p>
+<div class="progress" id="prog">Slide 1 of 4</div>
+
+
+<div class="slide active" id="s1">
+  <div class="slide-num">Slide 1 of 4</div>
+  <h2>What is the Excretory System?</h2>
+  <img class="system-image" src="Urinary_system.svg.png" alt="Excretory System Diagram" />
+  <p>The <b>Excretory System</b> is your body's cleaning system! It removes waste products and harmful substances that build up inside your body.</p>
+  <p>Just like a city needs a waste disposal system, your body needs the excretory system to stay clean and healthy.</p>
+  <p>Without it, toxic waste would build up and make us very sick. It works silently 24 hours a day!</p>
+  <div class="fact">Fun Fact: Your kidneys filter about 200 litres of blood every single day — that's enough to fill a bathtub!</div>
+</div>
+
+
+<div class="slide" id="s2">
+  <div class="slide-num">Slide 2 of 4</div>
+  <h2>Key Organs</h2>
+  <div class="organs">
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#fef9e7"/>
+        <ellipse cx="16" cy="22" rx="6" ry="11" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <ellipse cx="28" cy="22" rx="6" ry="11" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <path d="M20 22 Q22 18 24 22" stroke="#d4ac0d" stroke-width="1.5" fill="none"/>
+      </svg>
+      <b>Kidneys</b><span>Filter blood and make urine to remove waste.</span>
+    </div>
+    <div class="organ">
+
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#fef9e7"/>
+        <path d="M14 10 Q12 22 14 34" stroke="#f0b429" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M30 10 Q32 22 30 34" stroke="#f0b429" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="14" cy="10" r="3" fill="#d4ac0d"/>
+        <circle cx="30" cy="10" r="3" fill="#d4ac0d"/>
+      </svg>
+      <b>Ureters</b><span>Two tubes that carry urine from kidneys to the bladder.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#fef9e7"/>
+        <path d="M10 24 Q10 38 22 38 Q34 38 34 24 Q34 14 22 12 Q10 14 10 24Z" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <line x1="22" y1="38" x2="22" y2="43" stroke="#d4ac0d" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <b>Urinary Bladder</b><span>Stores urine until the body is ready to release it.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#fef9e7"/>
+        <path d="M8 18 Q8 10 20 10 Q36 10 36 22 Q36 34 22 34 Q10 34 8 26 Q8 22 8 18Z" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <path d="M14 16 Q20 14 28 18" stroke="#d4ac0d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M12 22 Q20 20 30 24" stroke="#d4ac0d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Liver</b><span>Breaks down toxins and old blood cells into bile waste.</span>
+    </div>
+    <div class="organ">
+   
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#fef9e7"/>
+        <rect x="10" y="14" width="24" height="16" rx="8" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <circle cx="17" cy="22" r="2" fill="#d4ac0d" opacity="0.5"/>
+        <circle cx="22" cy="22" r="2" fill="#d4ac0d" opacity="0.5"/>
+        <circle cx="27" cy="22" r="2" fill="#d4ac0d" opacity="0.5"/>
+        <line x1="17" y1="14" x2="17" y2="10" stroke="#87ceeb" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="22" y1="14" x2="22" y2="9" stroke="#87ceeb" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="27" y1="14" x2="27" y2="10" stroke="#87ceeb" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <b>Skin</b><span>Releases waste like salts and water through sweat.</span>
+    </div>
+    <div class="organ">
+     
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#fef9e7"/>
+        <ellipse cx="14" cy="26" rx="8" ry="10" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <ellipse cx="30" cy="26" rx="8" ry="10" fill="#f9e79f" stroke="#d4ac0d" stroke-width="1.5"/>
+        <rect x="20" y="10" width="4" height="14" rx="2" fill="#d4ac0d"/>
+      </svg>
+      <b>Lungs</b><span>Remove carbon dioxide gas waste from the blood.</span>
+    </div>
+  </div>
+  <div class="fact">Fun Fact: You have two kidneys but you can live a normal life with just one — people can donate a kidney to others!</div>
+</div>
+
+
+<div class="slide" id="s3">
+  <div class="slide-num">Slide 3 of 4</div>
+  <h2>How Does Excretion Work?</h2>
+  <div class="step"><div class="snum">1</div><p><b>Blood enters kidneys</b> — blood flows into the kidneys through large blood vessels called renal arteries.</p></div>
+  <div class="step"><div class="snum">2</div><p><b>Filtering happens</b> — tiny structures called nephrons inside the kidney filter out waste, extra water and salts from the blood.</p></div>
+  <div class="step"><div class="snum">3</div><p><b>Clean blood returns</b> — the cleaned blood goes back into the body through the renal vein.</p></div>
+  <div class="step"><div class="snum">4</div><p><b>Urine is formed</b> — the collected waste and water becomes urine, which flows down the ureters into the bladder.</p></div>
+  <div class="step"><div class="snum">5</div><p><b>Waste leaves the body</b> — when the bladder is full, urine exits the body through a tube called the urethra.</p></div>
+</div>
+
+
+<div class="slide" id="s4">
+  <div class="slide-num">Slide 4 of 4</div>
+  <h2>Diseases & Keeping Your System Healthy</h2>
+  <p style="font-size:13px; color:#555; margin-bottom:4px;">The excretory system can face problems if we don't take care of it. Here are some diseases and tips to keep it working well!</p>
+  <div class="cards">
+    <div class="card disease"><b>Kidney Stones</b>Hard deposits of minerals form inside the kidneys causing severe pain. Drinking less water is a common cause.</div>
+    <div class="card disease"><b>Urinary Tract Infection (UTI)</b>Bacteria infect the urinary system causing pain while urinating, frequent urges and burning sensation.</div>
+    <div class="card disease"><b>Kidney Failure</b>The kidneys stop filtering blood properly. This is serious and may require dialysis — a machine that filters blood artificially.</div>
+    <div class="card disease"><b>Kidney Disease</b>Long-term damage to kidneys, often caused by diabetes or high blood pressure, reduces their filtering ability over time.</div>
+    <div class="card care"><b>Drink Plenty of Water</b>At least 8 glasses a day helps kidneys flush out waste easily and prevents kidney stones from forming.</div>
+    <div class="card care"><b>Reduce Salt and Sugar</b>Too much salt makes kidneys work harder. Too much sugar can lead to diabetes which harms kidney function.</div>
+    <div class="card care"><b>Do Not Hold Urine</b>Holding urine for too long allows bacteria to grow in the bladder. Use the toilet when you need to!</div>
+    <div class="card care"><b>Eat a Balanced Diet</b>Fruits and vegetables provide antioxidants that protect the kidneys and keep the excretory system healthy.</div>
+  </div>
+  <div class="fact">Fun Fact: Each kidney contains about 1 million tiny filtering units called nephrons — they do all the cleaning work!</div>
+</div>
+
+<div class="done" id="done">
+  <svg class="done-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="40" cy="40" r="40" fill="#eafaf1"/>
+    <circle cx="40" cy="40" r="30" fill="#2ecc71" opacity="0.15"/>
+    <polyline points="22,42 35,55 58,28" stroke="#27ae60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <h2>Well Done!</h2>
+  <p>You finished the Excretory System lesson!</p>
+  <button onclick="restart()">Start Again</button>
+</div>
+
+<div class="nav">
+  <button id="prevBtn" onclick="prev()" style="visibility:hidden">Back</button>
+  <button id="nextBtn" onclick="next()">Next</button>
+</div>
+
+<script>
+  let cur = 1;
+  const total = 4;
+
+  function show(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    document.getElementById('prevBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').textContent = n === total ? 'Finish' : 'Next';
+    document.getElementById('prog').textContent = 'Slide ' + n + ' of ' + total;
+  }
+
+  function next() {
+    if (cur < total) { cur++; show(cur); }
+    else {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.getElementById('done').style.display = 'block';
+      document.querySelector('.nav').style.display = 'none';
+      document.getElementById('prog').style.display = 'none';
+    }
+  }
+
+  function prev() { if (cur > 1) { cur--; show(cur); } }
+
+  function restart() {
+    cur = 1;
+    document.getElementById('done').style.display = 'none';
+    document.querySelector('.nav').style.display = 'flex';
+    document.getElementById('prog').style.display = 'block';
+    show(1);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+
+  <title>Digestive System</title>
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', Arial, sans-serif;
+      background: #e8fdf1;
+      padding: 20px;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1a6b3a;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #27ae60;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .progress {
+      max-width: 750px;
+      margin: 8px auto;
+      font-size: 13px;
+      color: #555;
+      text-align: right;
+    }
+
+    .slide {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      margin: 16px auto;
+      max-width: 750px;
+      box-shadow: 0 4px 16px rgba(39, 174, 96, 0.12);
+      display: none;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    .slide h2 {
+      color: #1a6b3a;
+      margin-bottom: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      border-bottom: 2px solid #d5f5e3;
+      padding-bottom: 8px;
+    }
+
+    .slide-num {
+      font-size: 11px;
+      color: #aaa;
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .system-image {
+      width: 100%;
+      max-width: 300px;
+      display: block;
+      margin: 0 auto 18px auto;
+      border-radius: 12px;
+      border: 2px solid #d5f5e3;
+      background: #f4fdf8;
+      padding: 8px;
+    }
+
+    .slide p {
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .fact {
+      background: #fff8dc;
+      border-left: 4px solid #f1c40f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7d6608;
+    }
+
+    .organs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .organ {
+      background: #eafaf1;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid #a9dfbf;
+    }
+
+    .organ .ico {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 6px auto;
+      display: block;
+    }
+
+    .organ b {
+      display: block;
+      font-size: 13px;
+      margin: 4px 0 3px;
+      color: #1a6b3a;
+    }
+
+    .organ span {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: #f4fdf6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #d5f5e3;
+    }
+
+    .snum {
+      background: #27ae60;
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .card b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      font-weight: 800;
+    }
+
+    .card.disease {
+      background: #fdf2f8;
+      border: 1px solid #f1948a;
+    }
+
+    .card.disease b {
+      color: #c0392b;
+    }
+
+    .card.care {
+      background: #eafaf1;
+      border: 1px solid #82e0aa;
+    }
+
+    .card.care b {
+      color: #1e8449;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      max-width: 750px;
+      margin: 10px auto;
+    }
+
+    .nav button {
+      padding: 10px 28px;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      transition: opacity 0.2s;
+    }
+
+    .nav button:hover {
+      opacity: 0.85;
+    }
+
+    #prevBtn {
+      background: #ddd;
+      color: #555;
+    }
+
+    #nextBtn {
+      background: #27ae60;
+      color: white;
+    }
+
+    .done {
+      text-align: center;
+      padding: 50px 20px;
+      display: none;
+      max-width: 750px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(39, 174, 96, 0.12);
+    }
+
+    .done-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px auto;
+    }
+
+    .done h2 {
+      color: #27ae60;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .done p {
+      color: #555;
+      font-size: 15px;
+      margin: 8px 0 20px;
+    }
+
+    .done button {
+      padding: 12px 30px;
+      background: #f39c12;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Digestive System</h1>
+<p class="subtitle"><b>Gastrointestinal Tract-GT</b></p>
+<div class="progress" id="prog">Slide 1 of 4</div>
+
+
+<div class="slide active" id="s1">
+  <div class="slide-num">Slide 1 of 4</div>
+  <h2>What is the Digestive System?</h2>
+  <img class="system-image" src="Digestive_system_diagram_en.svg.png" alt="Digestive System Diagram" />
+  <p>The <b>Digestive System</b> is your body's food processing factory. It breaks down the food you eat into tiny nutrients your body can use for energy.</p>
+  <p>From the moment food enters your mouth to when waste leaves your body — that's digestion!</p>
+  <p>It works like a long assembly line running through your whole body.</p>
+  <div class="fact">Fun Fact: Your digestive system is about 9 metres long — longer than a school bus!</div>
+</div>
+
+
+<div class="slide" id="s2">
+  <div class="slide-num">Slide 2 of 4</div>
+  <h2>Key Organs</h2>
+  <div class="organs">
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d5f5e3"/>
+        <ellipse cx="22" cy="26" rx="12" ry="7" fill="#a9dfbf"/>
+        <path d="M10 26 Q22 36 34 26" fill="#f1948a" opacity="0.7"/>
+        <rect x="14" y="18" width="4" height="6" rx="2" fill="white"/>
+        <rect x="20" y="18" width="4" height="6" rx="2" fill="white"/>
+        <rect x="26" y="18" width="4" height="6" rx="2" fill="white"/>
+      </svg>
+      <b>Mouth</b><span>Chews food and mixes it with saliva.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d5f5e3"/>
+        <path d="M22 8 Q18 22 22 36" stroke="#82e0aa" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <path d="M22 8 Q18 22 22 36" stroke="#27ae60" stroke-width="3" stroke-linecap="round" fill="none"/>
+      </svg>
+      <b>Esophagus</b><span>Pushes food from mouth to stomach.</span>
+    </div>
+    <div class="organ">
+    
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d5f5e3"/>
+        <path d="M16 12 Q8 18 10 28 Q12 36 22 36 Q34 36 34 26 Q34 14 28 12 Q22 10 16 12Z" fill="#82e0aa"/>
+        <path d="M18 14 Q12 20 14 28" stroke="#27ae60" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Stomach</b><span>Churns food with acids into mush.</span>
+    </div>
+    <div class="organ">
+   
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d5f5e3"/>
+        <path d="M14 10 Q30 10 30 18 Q30 26 14 26 Q8 26 8 32 Q8 38 22 38 Q36 38 36 30" stroke="#27ae60" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Small Intestine</b><span>Absorbs nutrients into the blood.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d5f5e3"/>
+        <path d="M10 10 Q10 36 22 36 Q34 36 34 10" stroke="#82e0aa" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M10 10 Q10 36 22 36 Q34 36 34 10" stroke="#27ae60" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Large Intestine</b><span>Absorbs water and forms solid waste.</span>
+    </div>
+    <div class="organ">
+      
+      <svg class="ico" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="22" fill="#d5f5e3"/>
+        <path d="M8 18 Q8 10 20 10 Q36 10 36 22 Q36 34 22 34 Q10 34 8 26 Q8 22 8 18Z" fill="#a9dfbf"/>
+        <path d="M14 16 Q20 14 28 18" stroke="#27ae60" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M12 22 Q20 20 30 24" stroke="#27ae60" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Liver</b><span>Makes bile to help digest fats.</span>
+    </div>
+  </div>
+  <div class="fact">Fun Fact: Stomach acid is so strong it could dissolve metal — but a special lining protects your stomach!</div>
+</div>
+
+
+<div class="slide" id="s3">
+  <div class="slide-num">Slide 3 of 4</div>
+  <h2>Journey of Food</h2>
+  <div class="step"><div class="snum">1</div><p><b>Mouth</b> — Teeth chew food into small pieces. Saliva starts breaking down starch.</p></div>
+  <div class="step"><div class="snum">2</div><p><b>Esophagus</b> — Muscles squeeze food down to the stomach in waves (called peristalsis).</p></div>
+  <div class="step"><div class="snum">3</div><p><b>Stomach</b> — Food is churned with acids for 2–4 hours until it becomes liquid called chyme.</p></div>
+  <div class="step"><div class="snum">4</div><p><b>Small Intestine</b> — Nutrients like vitamins, proteins and sugars are absorbed into the blood here!</p></div>
+  <div class="step"><div class="snum">5</div><p><b>Large Intestine</b> — Water is absorbed. Leftover waste becomes poop and leaves the body.</p></div>
+</div>
+
+
+<div class="slide" id="s4">
+  <div class="slide-num">Slide 4 of 4</div>
+  <h2>Diseases & Keeping Your Gut Healthy</h2>
+  <p style="font-size:13px; color:#555; margin-bottom:4px;">The digestive system can face problems too. Here are some common diseases and ways to keep your digestive system healthy!</p>
+  <div class="cards">
+    <div class="card disease"><b>Food Poisoning</b>Caused by eating food with harmful bacteria. Leads to vomiting, stomach pain and diarrhoea.</div>
+    <div class="card disease"><b>Jaundice</b>The liver doesn't work properly, causing the skin and eyes to turn yellow. Often caused by infection.</div>
+    <div class="card disease"><b>Acid Reflux</b>Stomach acid flows back up into the esophagus, causing a burning feeling in the chest called heartburn.</div>
+    <div class="card disease"><b>Constipation</b>When waste moves too slowly through the large intestine, making it hard to pass stools. Often due to low water or fibre.</div>
+    <div class="card care"><b>Eat More Fibre</b>Fruits, vegetables and whole grains help food move smoothly through your digestive system.</div>
+    <div class="card care"><b>Drink Enough Water</b>Water helps break down food and keeps the large intestine working well to prevent constipation.</div>
+    <div class="card care"><b>Avoid Junk Food</b>Too much oily or processed food puts stress on your stomach and liver. Eat balanced meals!</div>
+    <div class="card care"><b>Stay Active</b>Light exercise like walking after meals helps your digestive system work faster and better.</div>
+  </div>
+  <div class="fact">Fun Fact: There are more bacteria in your gut than there are cells in your entire body — and most of them are helpful!</div>
+</div>
+
+<div class="done" id="done">
+  <svg class="done-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="40" cy="40" r="40" fill="#eafaf1"/>
+    <circle cx="40" cy="40" r="30" fill="#2ecc71" opacity="0.15"/>
+    <polyline points="22,42 35,55 58,28" stroke="#27ae60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <h2>Well Done!</h2>
+  <p>You finished the Digestive System lesson!</p>
+  <button onclick="restart()">Start Again</button>
+</div>
+
+<div class="nav">
+  <button id="prevBtn" onclick="prev()" style="visibility:hidden">Back</button>
+  <button id="nextBtn" onclick="next()">Next</button>
+</div>
+
+<script>
+  let cur = 1;
+  const total = 4;
+
+  function show(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    document.getElementById('prevBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').textContent = n === total ? 'Finish' : 'Next';
+    document.getElementById('prog').textContent = 'Slide ' + n + ' of ' + total;
+  }
+
+  function next() {
+    if (cur < total) { cur++; show(cur); }
+    else {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.getElementById('done').style.display = 'block';
+      document.querySelector('.nav').style.display = 'none';
+      document.getElementById('prog').style.display = 'none';
+    }
+  }
+
+  function prev() { if (cur > 1) { cur--; show(cur); } }
+
+  function restart() {
+    cur = 1;
+    document.getElementById('done').style.display = 'none';
+    document.querySelector('.nav').style.display = 'flex';
+    document.getElementById('prog').style.display = 'block';
+    show(1);
+  }
+</script>
+</body>
+</html>
