@@ -750,8 +750,6 @@
           <div style="background:#FFF7ED;border:2px solid #EA580C;border-radius:14px;padding:12px 16px;font-weight:800;color:#7C2D12;font-size:.9rem">🔶 Friction</div>
         </div>
         <button class="restart-btn" onclick="window.location.href='../quiz/laws_of_motion_quiz.html'">Take the Quiz →</button>
-                <br><br><br><br>
-        <button class="restart-btn" onclick="openInMain('../home/ELPFeedbackForm.html')">Feedback</button>
       </div>
     </div>
   </div>
@@ -780,9 +778,6 @@
     d.className = 'dot' + (i === 0 ? ' active' : '');
     d.onclick = () => goTo(i);
     dotContainer.appendChild(d);
-  }
-    function openInMain(url) {
-      window.parent.frames['mainframe'].location.href = url;
   }
 
   function goTo(index) {

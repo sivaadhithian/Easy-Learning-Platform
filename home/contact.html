@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../config.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact Support – Easy Learning Platform</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -12,12 +13,16 @@
 :root{
   --pink:#e0447c;
   --pink-dark:#b8295e;
+  --pink-light:#f7c5d8;
+  --pink-soft:#fdf0f5;
+  --pink-mid:#fbe0ec;
   --pink-glow:rgba(224,68,124,.15);
   --pink-border:rgba(224,68,124,.2);
   --rose-50:#fff1f6;
   --ink:#2d1520;
   --ink-soft:#6b3a4e;
   --ink-muted:#a0607a;
+  --success:#16a34a;
   --error:#dc2626;
   --radius:14px;
   --shadow:0 20px 60px rgba(180,40,90,.18), 0 4px 16px rgba(0,0,0,.08);
@@ -33,21 +38,25 @@ body{
   background:linear-gradient(160deg,#1a0610 0%,#3d0d25 35%,#6b1a3f 65%,#c2416e 100%);
 }
 
-.page-wrap{width:100%;max-width:560px;}
+.page-wrap{width:100%;max-width:680px;}
 
 .brand-badge{
-  display:flex;align-items:center;justify-content:center;
+  display:flex;align-items:center;justify-content:center;gap:12px;
   margin-bottom:22px;
 }
+
 .elp{width:150px;}
 
 .card{
   background:#fff;border-radius:24px;
   padding:40px 44px;
   box-shadow:var(--shadow);
+  border:1px solid rgba(255,255,255,.15);
 }
 
-.card-header{text-align:center;margin-bottom:32px;}
+/* ── Header ── */
+.card-header{text-align:center;margin-bottom:28px;}
+
 .card-header h1{
   font-family:'Cormorant Garamond',serif;
   font-size:32px;font-weight:700;
@@ -55,17 +64,69 @@ body{
 }
 .card-header p{font-size:14px;color:var(--ink-muted);}
 
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-
-.field{margin-bottom:16px;}
-.field label{
-  display:block;font-size:12.5px;font-weight:500;
-  color:var(--ink-soft);margin-bottom:5px;
+/* ── Quick-contact tiles ── */
+.contact-tiles{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:28px;
 }
-.field label span{color:var(--pink);}
+
+.tile{
+  border:1.5px solid #f0d0dc;border-radius:14px;
+  padding:16px 12px;text-align:center;
+  background:var(--rose-50);
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+  cursor:default;
+}
+.tile:hover{
+  border-color:var(--pink);
+  box-shadow:0 6px 18px var(--pink-glow);
+  transform:translateY(-2px);
+}
+
+.tile-icon{
+  width:38px;height:38px;border-radius:10px;margin:0 auto 8px;
+  background:linear-gradient(135deg,#e0447c,#f472b6);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(224,68,124,.3);
+}
+.tile-icon svg{width:18px;height:18px;fill:#fff;}
+
+.tile-label{font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;}
+.tile-value{font-size:12.5px;color:var(--pink);font-weight:500;margin-top:3px;word-break:break-all;}
+
+/* ── Progress ── */
+.progress-wrap{
+  height:5px;background:#fce4ef;border-radius:100px;
+  overflow:hidden;margin-bottom:30px;
+}
+.progress-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#e0447c,#f9a8d4);
+  border-radius:100px;transition:width .4s ease;
+}
+
+/* ── Sections ── */
+.section-label{
+  font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--pink);font-weight:600;margin-bottom:16px;
+}
+
+.divider{
+  height:1px;border:none;
+  background:linear-gradient(90deg,transparent,#f9c8db,transparent);
+  margin:26px 0;
+}
+
+/* ── Fields ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.field:last-of-type{margin-bottom:0;}
+.field label{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
 
 .field input,
-.field textarea{
+.field textarea,
+.field select{
   width:100%;padding:11px 13px;
   border:1.5px solid #f0d0dc;
   border-radius:10px;
@@ -73,52 +134,86 @@ body{
   font-size:13.5px;font-family:'DM Sans',sans-serif;
   color:var(--ink);outline:none;
   transition:border-color .2s,background .2s,box-shadow .2s;
+  appearance:none;
 }
 .field input::placeholder,
 .field textarea::placeholder{color:#c899b0;}
+
 .field input:hover,
-.field textarea:hover{background:#fde8f1;border-color:#e8a0bc;}
+.field textarea:hover,
+.field select:hover{background:#fde8f1;border-color:#e8a0bc;}
+
 .field input:focus,
-.field textarea:focus{
+.field textarea:focus,
+.field select:focus{
   border-color:var(--pink);
   background:#fff;
   box-shadow:0 0 0 4px var(--pink-glow);
 }
+
 .field input.error,
-.field textarea.error{
+.field textarea.error,
+.field select.error{
   border-color:var(--error);
   background:#fff8f8;
   box-shadow:0 0 0 3px rgba(220,38,38,.1);
 }
 
-.field textarea{resize:vertical;min-height:140px;line-height:1.6;}
+.select-wrap{position:relative;}
+.select-wrap::after{
+  content:"▾";position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  color:var(--ink-muted);pointer-events:none;font-size:13px;
+}
 
-.err-tip{font-size:11.5px;color:var(--error);margin-top:3px;display:none;}
-.err-tip.show{display:block;}
+.field textarea{resize:none;min-height:100px;line-height:1.55;}
+.char-count{font-size:11px;color:var(--ink-muted);text-align:right;margin-top:3px;}
+.char-count.warn{color:var(--error);}
 
+/* ── Priority pills ── */
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px;}
+.pill input{display:none;}
+.pill label{
+  padding:7px 13px;border-radius:50px;
+  border:1.5px solid #f0c0d4;
+  font-size:12.5px;font-weight:500;
+  color:var(--ink-soft);cursor:pointer;background:#fff;
+  transition:all .2s;
+}
+.pill label:hover{border-color:var(--pink);color:var(--pink);background:var(--pink-soft);}
+.pill input:checked + label{
+  background:linear-gradient(135deg,#e0447c,#f472b6);
+  border-color:transparent;color:#fff;
+  box-shadow:0 3px 10px rgba(224,68,124,.35);
+}
+
+/* ── Error tips ── */
+.error-tip{font-size:11.5px;color:var(--error);margin-top:3px;display:none;}
+.error-tip.show{display:block;}
+
+/* ── Submit ── */
 .submit-btn{
   width:100%;padding:14px;border:none;
   border-radius:14px;cursor:pointer;
   background:linear-gradient(135deg,#e0447c 0%,#f472b6 100%);
   color:#fff;font-size:15px;font-weight:600;
-  font-family:'DM Sans',sans-serif;
-  margin-top:6px;
-  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'DM Sans',sans-serif;letter-spacing:.02em;
+  margin-top:10px;
   transition:transform .2s,box-shadow .2s,opacity .2s;
   box-shadow:0 6px 20px rgba(224,68,124,.4);
+  display:flex;align-items:center;justify-content:center;gap:8px;
 }
 .submit-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(224,68,124,.5);}
 .submit-btn:active{transform:translateY(0);}
 .submit-btn:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none;}
-.submit-btn svg{width:16px;height:16px;fill:#fff;}
+.submit-btn svg{width:16px;height:16px;fill:#fff;flex-shrink:0;}
 
-/* Success */
-.success{
-  display:none;flex-direction:column;
-  align-items:center;text-align:center;gap:14px;
-  padding:20px 10px 10px;
+/* ── Success ── */
+.success-overlay{
+  display:none;flex-direction:column;align-items:center;
+  text-align:center;gap:14px;padding:20px 10px 10px;
 }
-.success.show{display:flex;}
+.success-overlay.show{display:flex;}
+
 .success-ring{
   width:72px;height:72px;border-radius:50%;
   background:linear-gradient(135deg,#e0447c,#f9a8d4);
@@ -127,18 +222,59 @@ body{
   animation:pop .45s cubic-bezier(.175,.885,.32,1.275);
 }
 .success-ring svg{width:30px;height:30px;fill:#fff;}
-.success h2{
-  font-family:'Cormorant Garamond',serif;
-  font-size:26px;font-weight:700;color:var(--ink);
-}
-.success p{font-size:13.5px;color:var(--ink-muted);max-width:320px;line-height:1.6;}
 
 @keyframes pop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-@media(max-width:520px){
+.success-overlay h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:700;color:var(--ink);
+}
+.success-overlay p{font-size:13.5px;color:var(--ink-muted);max-width:320px;line-height:1.6;}
+.success-overlay .ticket-id{
+  font-size:12px;padding:6px 16px;border-radius:50px;
+  background:var(--pink-soft);color:var(--pink);font-weight:600;
+  border:1.5px solid var(--pink-border);
+  letter-spacing:.06em;
+}
+
+/* ── FAQ accordion ── */
+.faq-list{display:flex;flex-direction:column;gap:8px;}
+
+.faq-item{
+  border:1.5px solid #f0d0dc;border-radius:12px;overflow:hidden;
+  transition:border-color .2s;
+}
+.faq-item:hover{border-color:var(--pink);}
+
+.faq-q{
+  width:100%;background:var(--rose-50);
+  border:none;padding:13px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;color:var(--ink-soft);
+  text-align:left;transition:background .2s;
+}
+.faq-q:hover{background:#fde8f1;}
+.faq-q .chevron{
+  font-size:11px;color:var(--pink);
+  transition:transform .3s;flex-shrink:0;margin-left:8px;
+}
+.faq-item.open .faq-q .chevron{transform:rotate(180deg);}
+
+.faq-a{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s ease,padding .25s ease;
+  font-size:13px;color:var(--ink-muted);line-height:1.65;
+  padding:0 16px;background:#fff;
+}
+.faq-item.open .faq-a{max-height:200px;padding:12px 16px;}
+
+@media(max-width:560px){
   .card{padding:28px 20px;}
-  .row{grid-template-columns:1fr;}
+  .grid-2{grid-template-columns:1fr;}
+  .contact-tiles{grid-template-columns:1fr 1fr;}
+  .contact-tiles .tile:last-child{grid-column:1/-1;}
 }
 </style>
 </head>
@@ -157,149 +293,277 @@ body{
       <p>We're here to help — expect a reply within 24 hours</p>
     </div>
 
-    <div id="formWrap">
+    <!-- Quick contact tiles -->
+    <div class="contact-tiles">
+      <div class="tile">
+        <div class="tile-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </div>
+        <div class="tile-label">Email Us</div>
+        <div class="tile-value">easylearningplatfrom@gmail.com</div>
+      </div>
+      <div class="tile">
+        <div class="tile-icon">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.02l-2.21 2.2z"/></svg>
+        </div>
+        <div class="tile-label">Call Us</div>
+        <div class="tile-value">+91 98765 43210</div>
+      </div>
+      <div class="tile">
+        <div class="tile-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg>
+        </div>
+        <div class="tile-label">Office Hours</div>
+        <div class="tile-value">Mon – Fri, 9 AM – 6 PM IST</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div id="formContent">
       <form id="contactForm" novalidate>
 
-        <div class="row">
+        <!-- Personal info -->
+        <div class="section-label">Your Details</div>
+
+        <div class="grid-2">
           <div class="field">
-            <label for="name">Name <span>*</span></label>
+            <label for="name">Full Name <span style="color:#e0447c">*</span></label>
             <input type="text" id="name" placeholder="Your full name">
-            <div class="err-tip" id="nameErr">Please enter your name.</div>
+            <span class="error-tip" id="nameErr">Enter a valid name.</span>
           </div>
           <div class="field">
-            <label for="email">Email <span>*</span></label>
-            <input type="email" id="email" placeholder="you@example.com">
-            <div class="err-tip" id="emailErr">Enter a valid email address.</div>
+            <label for="mailID">Email <span style="color:#e0447c">*</span></label>
+            <input type="email" id="mailID" placeholder="you@example.com">
+            <span class="error-tip" id="mailErr">Enter a valid email address.</span>
           </div>
         </div>
 
-        <div class="field">
-          <label for="subject">Subject <span>*</span></label>
-          <input type="text" id="subject" placeholder="Brief description of your issue">
-          <div class="err-tip" id="subjectErr">Subject is required.</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="number">Phone</label>
+            <input type="tel" id="number" placeholder="10-digit number" maxlength="10">
+            <span class="error-tip" id="phoneErr">Enter a valid 10-digit number.</span>
+          </div>
+          <div class="field">
+            <label for="subject">Subject <span style="color:#e0447c">*</span></label>
+            <input type="text" id="subject" placeholder="Brief issue title">
+            <span class="error-tip" id="subjectErr">Subject is required.</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+        <div class="section-label">Support Details</div>
+
+        <div class="field" style="margin-bottom:18px;">
+          <label>Issue Category <span style="color:#e0447c">*</span></label>
+          <div class="pills">
+            <div class="pill"><input type="radio" name="category" id="c1" value="Technical Issue"><label for="c1">Technical Issue</label></div>
+            <div class="pill"><input type="radio" name="category" id="c2" value="Account & Billing"><label for="c2">Account &amp; Billing</label></div>
+            <div class="pill"><input type="radio" name="category" id="c3" value="Course Content"><label for="c3">Course Content</label></div>
+            <div class="pill"><input type="radio" name="category" id="c4" value="Feature Request"><label for="c4">Feature Request</label></div>
+            <div class="pill"><input type="radio" name="category" id="c5" value="Other"><label for="c5">Other</label></div>
+          </div>
+          <span class="error-tip" id="categoryErr">Please select a category.</span>
+        </div>
+
+        <div class="field" style="margin-bottom:18px;">
+          <label>Priority <span style="color:#e0447c">*</span></label>
+          <div class="pills">
+            <div class="pill"><input type="radio" name="priority" id="p1" value="Low"><label for="p1">🟢 Low</label></div>
+            <div class="pill"><input type="radio" name="priority" id="p2" value="Medium"><label for="p2">🟡 Medium</label></div>
+            <div class="pill"><input type="radio" name="priority" id="p3" value="High"><label for="p3">🔴 High</label></div>
+          </div>
+          <span class="error-tip" id="priorityErr">Please select a priority.</span>
         </div>
 
         <div class="field">
-          <label for="message">Message <span>*</span></label>
-          <textarea id="message" placeholder="Describe your issue in detail…"></textarea>
-          <div class="err-tip" id="msgErr">Please write at least 10 characters.</div>
+          <label for="description">Describe Your Issue <span style="color:#e0447c">*</span></label>
+          <textarea id="description" placeholder="Please describe your issue in detail — what happened, what you expected, and any steps to reproduce…"></textarea>
+          <div class="char-count" id="descCount">0 / 600</div>
+          <span class="error-tip" id="descErr">Please describe your issue (min 10 characters).</span>
+        </div>
+
+        <div class="field">
+          <label for="steps">Steps Already Tried</label>
+          <textarea id="steps" placeholder="e.g. Cleared cache, tried incognito mode…" style="min-height:72px;"></textarea>
+          <div class="char-count" id="stepsCount">0 / 400</div>
+        </div>
+
+        <hr class="divider">
+        <div class="section-label">Frequently Asked Questions</div>
+
+        <div class="faq-list" style="margin-bottom:26px;">
+          <div class="faq-item">
+            <button type="button" class="faq-q">How do I reset my password? <span class="chevron">▾</span></button>
+            <div class="faq-a">Go to the login page and click "Forgot Password". Enter your registered email and follow the reset link sent to your inbox. If you don't receive it within 5 minutes, check your spam folder.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Why can't I access a topic I enrolled in? <span class="chevron">▾</span></button>
+            <div class="faq-a">This can happen if your session has expired or a payment is pending. Try logging out and back in. If the issue persists, contact us using the form above and include the topic name.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">How long does it take to get a response? <span class="chevron">▾</span></button>
+            <div class="faq-a">Our support team typically responds within 24 hours on business days. High-priority issues are addressed within 4 hours during office hours (Mon–Fri, 9 AM – 6 PM IST).</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Can I request a refund for a course? <span class="chevron">▾</span></button>
+            <div class="faq-a">Yes. Refund requests must be submitted within 7 days of purchase and before completing more than 20% of the course. Select "Account &amp; Billing" as the category and describe your request.</div>
+          </div>
         </div>
 
         <button class="submit-btn" id="submitBtn" type="submit">
-          Send Message
+          Send Support Request
           <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
         </button>
 
       </form>
     </div>
 
-    <div class="success" id="successBox">
+    <!-- Success state -->
+    <div class="success-overlay" id="successOverlay">
       <div class="success-ring">
         <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
       </div>
-      <h2>Message Sent!</h2>
-      <p>We've received your request and will get back to you at <strong id="confirmEmail" style="color:#e0447c;"></strong> within 24 hours.</p>
+      <h2>Request Received!</h2>
+      <p>We've received your support request and will get back to you at <span class="email-highlight" id="confirmEmail" style="font-weight:600;color:#e0447c;"></span> within 24 hours.</p>
+      <div class="ticket-id" id="ticketId"></div>
     </div>
 
   </div>
 </div>
-<script>
-const EMAILJS_PUBLIC_KEY  = "kXLV8y8_uublLOC28";
-const EMAILJS_SERVICE_ID  = "service_du8mffj";
-const EMAILJS_TEMPLATE_ID = "template_3lr7oq9";
 
-// Initialize EmailJS
-emailjs.init({
-  publicKey: EMAILJS_PUBLIC_KEY
+<script>
+/* ── EmailJS ── */
+const EMAILJS_PUBLIC_KEY  = window.ELP_CONFIG.emailjs.publicKey;
+const EMAILJS_SERVICE_ID  = window.ELP_CONFIG.emailjs.serviceId;
+const EMAILJS_TEMPLATE_ID = window.ELP_CONFIG.emailjs.contactTemplateId;
+
+emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+/* ── Progress ── */
+const REQUIRED_IDS = ["name","mailID","subject","description"];
+const TOTAL = REQUIRED_IDS.length + 2; // + category + priority
+
+function updateProgress(){
+  let n = REQUIRED_IDS.filter(id => document.getElementById(id).value.trim() !== "").length;
+  if(document.querySelector('input[name="category"]:checked')) n++;
+  if(document.querySelector('input[name="priority"]:checked')) n++;
+  document.getElementById("progressFill").style.width = Math.round((n / TOTAL) * 100) + "%";
+}
+
+document.querySelectorAll("input, textarea").forEach(el => {
+  el.addEventListener("input", updateProgress);
+  el.addEventListener("change", updateProgress);
 });
 
-// Show / hide error styling
-function showErr(fieldId, errId, show) {
-  document.getElementById(fieldId).classList.toggle("error", show);
+/* ── Char counts ── */
+function setupChar(id, countId, max){
+  const el = document.getElementById(id);
+  const ct = document.getElementById(countId);
+  el.maxLength = max;
+  el.addEventListener("input", () => {
+    const l = el.value.length;
+    ct.textContent = l + " / " + max;
+    ct.classList.toggle("warn", l > max * 0.9);
+  });
+}
+setupChar("description","descCount",600);
+setupChar("steps","stepsCount",400);
+
+/* ── Validation helper ── */
+function showErr(id, errId, show){
+  document.getElementById(id).classList.toggle("error", show);
   document.getElementById(errId).classList.toggle("show", show);
 }
 
-// Form submit
-document.getElementById("contactForm").addEventListener("submit", function(e) {
-  e.preventDefault();
-
-  const name = document.getElementById("name");
-  const email = document.getElementById("email");
-  const subject = document.getElementById("subject");
-  const message = document.getElementById("message");
-
-  let ok = true;
-
-  // Name validation
-  const nameOk = name.value.trim().length >= 2;
-  showErr("name", "nameErr", !nameOk);
-  if (!nameOk) ok = false;
-
-  // Email validation
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
-  showErr("email", "emailErr", !emailOk);
-  if (!emailOk) ok = false;
-
-  // Subject validation
-  const subjectOk = subject.value.trim().length > 0;
-  showErr("subject", "subjectErr", !subjectOk);
-  if (!subjectOk) ok = false;
-
-  // Message validation
-  const msgOk = message.value.trim().length >= 10;
-  showErr("message", "msgErr", !msgOk);
-  if (!msgOk) ok = false;
-
-  // Stop if invalid
-  if (!ok) return;
-
-  // Loading button
-  const btn = document.getElementById("submitBtn");
-  btn.disabled = true;
-  btn.innerHTML = `
-    <svg viewBox="0 0 24 24"
-         style="width:16px;height:16px;fill:#fff;animation:spin 1s linear infinite">
-      <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
-    </svg>
-    Sending...
-  `;
-
-  // Send email
-  emailjs.send(
-    EMAILJS_SERVICE_ID,
-    EMAILJS_TEMPLATE_ID,
-    {
-      from_name: name.value.trim(),
-      from_email: email.value.trim(),
-      subject: subject.value.trim(),
-      message: message.value.trim()
-    }
-  )
-  .then(function(response) {
-    console.log("SUCCESS:", response);
-
-    document.getElementById("confirmEmail").textContent = email.value.trim();
-    document.getElementById("formWrap").style.display = "none";
-    document.getElementById("successBox").classList.add("show");
-  })
-  .catch(function(error) {
-    console.error("EMAILJS ERROR:", error);
-
-    alert(
-      error?.text ||
-      error?.message ||
-      "Could not send your message. Please try again."
-    );
-
-    btn.disabled = false;
-    btn.innerHTML = `
-      Send Message
-      <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff">
-        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-      </svg>
-    `;
+/* ── FAQ accordion ── */
+document.querySelectorAll(".faq-q").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const item = btn.closest(".faq-item");
+    const isOpen = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
+    if(!isOpen) item.classList.add("open");
   });
 });
+
+/* ── Submit ── */
+document.getElementById("contactForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  let ok = true;
+
+  const name  = document.getElementById("name");
+  const mail  = document.getElementById("mailID");
+  const phone = document.getElementById("number");
+  const subj  = document.getElementById("subject");
+  const desc  = document.getElementById("description");
+
+  const nameOk = /^[A-Za-z][A-Za-z\s'\-]{1,}$/.test(name.value.trim());
+  showErr("name","nameErr",!nameOk); if(!nameOk) ok=false;
+
+  const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim());
+  showErr("mailID","mailErr",!mailOk); if(!mailOk) ok=false;
+
+  if(phone.value.trim() && !/^\d{10}$/.test(phone.value.trim())){
+    showErr("number","phoneErr",true); ok=false;
+  } else showErr("number","phoneErr",false);
+
+  if(!subj.value.trim()){ showErr("subject","subjectErr",true); ok=false; }
+  else showErr("subject","subjectErr",false);
+
+  if(desc.value.trim().length < 10){ showErr("description","descErr",true); ok=false; }
+  else showErr("description","descErr",false);
+
+  const category = document.querySelector('input[name="category"]:checked');
+  if(!category){ document.getElementById("categoryErr").classList.add("show"); ok=false; }
+  else document.getElementById("categoryErr").classList.remove("show");
+
+  const priority = document.querySelector('input[name="priority"]:checked');
+  if(!priority){ document.getElementById("priorityErr").classList.add("show"); ok=false; }
+  else document.getElementById("priorityErr").classList.remove("show");
+
+  if(!ok) return;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;animation:spin 1s linear infinite"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg> Sending…';
+
+  const ticketNum = "ELP-" + Date.now().toString(36).toUpperCase().slice(-6);
+
+  const params = {
+    full_name:   name.value.trim(),
+    email:       mail.value.trim(),
+    phone:       phone.value.trim() || "Not provided",
+    subject:     subj.value.trim(),
+    category:    category.value,
+    priority:    priority.value,
+    description: desc.value.trim(),
+    steps:       document.getElementById("steps").value.trim() || "Not provided",
+    ticket_id:   ticketNum
+  };
+
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params)
+    .then(() => {
+      document.getElementById("formContent").style.display = "none";
+      document.getElementById("confirmEmail").textContent = params.email;
+      document.getElementById("ticketId").textContent = "Ticket ID: " + ticketNum;
+      document.getElementById("successOverlay").classList.add("show");
+      document.getElementById("progressFill").style.width = "100%";
+      document.getElementById("contactForm").reset();
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Could not send your request. Please try again.");
+      btn.disabled = false;
+      btn.innerHTML = 'Send Support Request <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
+    });
+});
+
+const style = document.createElement("style");
+style.textContent = "@keyframes spin{to{transform:rotate(360deg)}}";
+document.head.appendChild(style);
 </script>
 </body>
 </html>

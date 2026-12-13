@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../config.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Feedback Form – Easy Learning Platform</title>
@@ -250,7 +251,7 @@ body{
   <div class="brand-badge">
     <div>
     </div>
-    <img class="elp"  src="/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/images/logo2.png">
+    <img class="elp"  src="../images/logo2.png">
     <br>
   </div>
 
@@ -377,9 +378,9 @@ body{
 </div>
 
 <script>
-const EMAILJS_PUBLIC_KEY  = "kXLV8y8_uublLOC28";
-const EMAILJS_SERVICE_ID  = "service_du8mffj";
-const EMAILJS_TEMPLATE_ID = "template_5nf1pko";
+const EMAILJS_PUBLIC_KEY  = window.ELP_CONFIG.emailjs.publicKey;
+const EMAILJS_SERVICE_ID  = window.ELP_CONFIG.emailjs.serviceId;
+const EMAILJS_TEMPLATE_ID = window.ELP_CONFIG.emailjs.feedbackTemplateId;
 
 emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 

@@ -306,10 +306,6 @@
         /* ── ANIMATIONS ── */
         @keyframes slideUp  { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
         @keyframes popIn    { from { opacity:0; transform:scale(.8); } to { opacity:1; transform:scale(1); } }
-
-        .logo{
-            width: 150px;
-        }
     </style>
 
     <script>
@@ -466,14 +462,15 @@
                 <h3>Ready for a Challenge? 🧩</h3>
                 <p>Test what you've learned with our fun topic quizzes. Earn stars and beat your own high scores!</p>
             </div>
-            <button class="btn btn-white" onclick="openInMain('/Users/sivaadhithian/Documents/Codes/html prac/Casestudy/home/quiz.html')">📝 Take a Quiz</button>
+            <button class="btn btn-white" onclick="openInMain('../home/quiz.html')">📝 Take a Quiz</button>
         </div>
     </div>
 
     <!-- ── FOOTER ── -->
     <footer class="footer">
-        <div class="footer-logo"><img src="../images/logo2.png" alt="" class="logo"></div>
+        <div class="footer-logo">🎓 EasyLearn</div>
         <div class="footer-links">
+            <a href="#">About</a>
             <a onclick="openInMain('../home/topics.html')">Topics</a>
             <a onclick="openInMain('../home/quiz.html')">Quizzes</a>
             <a onclick="openInMain('../home/contact.html')">Contact</a>

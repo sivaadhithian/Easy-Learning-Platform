@@ -34,6 +34,7 @@
             box-shadow: 4px 0 15px rgba(0, 0, 0, 0.3);
         }
 
+        /* Wrapper holds the nav bar + main iframe together */
         .main-wrapper {
             flex: 1 1 auto;
             height: 90vh;
@@ -42,6 +43,7 @@
             gap: 8px;
         }
 
+        /* Navigation bar */
         .nav-bar {
             display: flex;
             align-items: center;
@@ -92,14 +94,6 @@
             filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));
         }
 
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to   { transform: rotate(360deg); }
-        }
-        .nav-btn.spinning svg {
-            animation: spin 0.5s linear;
-        }
-
         .main {
             flex: 1 1 auto;
             border: none;
@@ -129,9 +123,6 @@
             <button class="nav-btn" id="backBtn" disabled title="Go back" onclick="navBack()">
                 <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <button class="nav-btn" id="refreshBtn" title="Refresh" onclick="navRefresh()">
-                <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            </button>
             <button class="nav-btn" id="fwdBtn" disabled title="Go forward" onclick="navForward()">
                 <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
@@ -144,14 +135,13 @@
     <script>
         // ── History stack ──────────────────────────────────────────────
         const INITIAL = "../home/welcome.html";
-        let history     = [INITIAL];
-        let cursor      = 0;
-        let _navigating = false;
+        let history  = [INITIAL];   // visited URLs
+        let cursor   = 0;           // current position in stack
+        let _navigating = false;    // guard to avoid double-push on load
 
-        const frame      = document.getElementById("mainframe");
-        const backBtn    = document.getElementById("backBtn");
-        const fwdBtn     = document.getElementById("fwdBtn");
-        const refreshBtn = document.getElementById("refreshBtn");
+        const frame   = document.getElementById("mainframe");
+        const backBtn = document.getElementById("backBtn");
+        const fwdBtn  = document.getElementById("fwdBtn");
 
         // ── Helpers ────────────────────────────────────────────────────
         function updateButtons() {
@@ -159,6 +149,7 @@
             fwdBtn.disabled  = cursor >= history.length - 1;
         }
 
+        // Tell the sidebar which URL is now active so it can highlight the right button
         function syncSidebarActive(url) {
             try {
                 const sidebarWin = document.querySelector(".sidebar").contentWindow;
@@ -173,7 +164,7 @@
             frame.src = url;
         }
 
-        // ── Back / Forward / Refresh ───────────────────────────────────
+        // ── Back / Forward ─────────────────────────────────────────────
         function navBack() {
             if (cursor > 0) {
                 cursor--;
@@ -190,25 +181,10 @@
             }
         }
 
-        function navRefresh() {
-            // Spin icon for visual feedback
-            refreshBtn.classList.add("spinning");
-            refreshBtn.addEventListener("animationend", function handler() {
-                refreshBtn.classList.remove("spinning");
-                refreshBtn.removeEventListener("animationend", handler);
-            });
-
-            // Reload without pushing a new history entry
-            _navigating = true;
-            try {
-                frame.contentWindow.location.reload();
-            } catch(e) {
-                // cross-origin fallback
-                frame.src = history[cursor];
-            }
-        }
-
         // ── Intercept sidebar / in-frame link clicks ───────────────────
+        // Links that target "mainframe" are caught here.
+        // Works for same-origin iframes; cross-origin links are caught via
+        // the iframe's load event as a fallback.
         function interceptLinks(iframeEl) {
             try {
                 const doc = iframeEl.contentDocument;
@@ -218,10 +194,15 @@
                     if (!a) return;
                     const target = a.getAttribute("target");
                     if (target === "mainframe") {
+                        // Let the browser navigate the frame, then record it
+                        // via the load event below — nothing to do here except
+                        // ensure _navigating stays false so load records it.
                         _navigating = false;
                     }
                 }, true);
-            } catch (err) {}
+            } catch (err) {
+                // cross-origin — silently ignore
+            }
         }
 
         // ── Record every new load into history ─────────────────────────
@@ -230,13 +211,17 @@
             try {
                 url = frame.contentWindow.location.href;
             } catch (e) {
+                // cross-origin fallback: use src attribute
                 url = frame.src;
             }
 
             if (_navigating) {
+                // We triggered this load ourselves (back/fwd) — don't push
                 _navigating = false;
             } else {
+                // User-driven navigation — push onto stack
                 if (url !== history[cursor]) {
+                    // Drop any forward history
                     history = history.slice(0, cursor + 1);
                     history.push(url);
                     cursor = history.length - 1;
@@ -248,11 +233,14 @@
             interceptLinks(frame);
         });
 
+        // Also intercept links inside the sidebar iframe
         const sidebar = document.querySelector(".sidebar");
         sidebar.addEventListener("load", function () {
             interceptLinks(sidebar);
         });
 
+        // Intercept sidebar links that open in mainframe
+        // (works same-origin; for cross-origin the load event handles it)
         sidebar.addEventListener("load", function () {
             try {
                 sidebar.contentDocument.addEventListener("click", function (e) {

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../config.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz — ELP</title>
@@ -415,14 +416,7 @@ import {
     doc, getDoc, setDoc
 } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyDch_Hpd6WLL8eul55uve6SUA2hNvahR-w",
-    authDomain: "easy-learning-platform-84bf5.firebaseapp.com",
-    projectId: "easy-learning-platform-84bf5",
-    storageBucket: "easy-learning-platform-84bf5.firebasestorage.app",
-    messagingSenderId: "255034087246",
-    appId: "1:255034087246:web:4c0c46a4ec096b4c75701f"
-};
+const firebaseConfig = window.ELP_CONFIG.firebase;
 
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
